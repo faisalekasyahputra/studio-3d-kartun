@@ -78,7 +78,7 @@ def lihat():
             for i, p in enumerate(P if n in O else ()):
                 asli = i == 0 and not (a == 'b' and n[-2:] != '-b'); o = O[n] if asli else O[n].copy(); asli or SC.collection.objects.link(o); o.location = G(*p); o.rotation_euler = (0, .3 * i if n[0] in 'rv' else 0, PI if p[2] < 0 and n[0] in 'rv' else 0)
     sudutK = [Vector((f(v.co.x for v in o.data.vertices), f(v.co.z for v in o.data.vertices), -f(-v.co.y for v in o.data.vertices))) for f in (min, max) for o in O.values()]; lo, hi = [Vector([f(p[i] for p in sudutK) for i in range(3)]) for f in (min, max)]; tengah, sk = ((lo + hi) / 2, max(hi.x - lo.x, (hi.y - lo.y) * 1.9, hi.z - lo.z) / 6.2) if BENDA else ((0, .72, 0), 1)   # benda: kamera menyesuaikan ukurannya
-    antreGPU(); gpu(); studio(YR - WR); HITAM and bpy.data.objects['latar'].data.materials.__setitem__(0, satuWarna(1, True)); w, h = map(int, opsi('--ukuran', '960x540').split('x')); out = opsi('--foto', tempfile.gettempdir())
+    antreGPU(); gpu(); studio(YR - WR); HITAM and bpy.data.objects['latar'].data.materials.__setitem__(0, satuWarna(1, True)); w, h = map(int, opsi('--ukuran', '960x540').split('x')); out = os.path.abspath(opsi('--foto', tempfile.gettempdir()))   # Blender di Windows menaruh alamat relatif di pangkal drive
     for n in opsi('--sudut', 'depan34,samping').split(','): f = os.path.join(out, f"{ID}{opsi('--nama', '')}-{n}.png"); foto(n, f, w, h, lens=52, target=tengah, skala=sk, sampel=int(opsi('--sampel', 32))); jam('foto ' + f)
 if '--lihat' in ARG: lihat()
 if '--panggang' in ARG: antreGPU(); panggang()

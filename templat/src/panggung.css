@@ -1,0 +1,14 @@
+:root { --tinta: #14121c; --krem: #fff6e2; --kuning: #ffc52e; --merah: #ff4b3e; --hijau: #45c93b; --biru: #2f7df6; --aman-b: max(14px, env(safe-area-inset-bottom, 0px)); --aman-s: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); font: 800 15px/1.2 system-ui, sans-serif; color: var(--tinta); }
+body { margin: 0; height: 100dvh; overflow: hidden; background: #8fd6ff; user-select: none; -webkit-user-select: none; }
+#layar { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; } #layar:active { cursor: grabbing; }
+header { position: fixed; top: max(12px, env(safe-area-inset-top, 0px)); left: var(--aman-s); right: var(--aman-s); display: flex; justify-content: space-between; align-items: start; gap: 10px; pointer-events: none; }
+#konsep { display: flex; flex-wrap: wrap; gap: 10px; }
+header a { pointer-events: auto; display: flex; align-items: center; gap: 9px; min-height: 44px; box-sizing: border-box; padding: 4px 14px 4px 5px; color: inherit; text-decoration: none; background: var(--krem); } #lain svg { width: 28px; margin: 0 -2px 0 5px; }
+#konsep a::before { content: ""; width: 34px; aspect-ratio: 1; border-radius: 9px; background: var(--w); box-shadow: inset 0 0 0 2px var(--tinta); }
+#konsep [aria-current] { background: var(--kuning); translate: 0 3px; box-shadow: 0 2px 0 var(--tinta); }
+header a, button { border: 4px solid var(--tinta); border-radius: 14px; box-shadow: 0 5px 0 var(--tinta); transition: translate .12s ease-out, box-shadow .12s ease-out, filter .12s; }
+button { font: inherit; color: #fff; cursor: pointer; position: fixed; bottom: var(--aman-b); width: clamp(72px, 16vmin, 112px); aspect-ratio: 3/4; touch-action: none; display: grid; place-items: center; }
+button svg { width: 58%; } #rem { left: var(--aman-s); background: var(--merah); } #gas { right: var(--aman-s); background: var(--hijau); } #jet { right: calc(var(--aman-s) + clamp(72px, 16vmin, 112px) + 14px); background: var(--kuning); color: var(--tinta); }
+a:hover, button:hover { filter: brightness(1.08); } header a:active, button:active, [data-injak] { translate: 0 5px; box-shadow: 0 0 0 var(--tinta); } a:focus-visible, button:focus-visible { outline: 4px solid var(--biru); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { button { width: 68px; } #jet { right: calc(var(--aman-s) + 82px); } }
+@media (max-width: 1180px) { header a { font-size: 0; gap: 0; padding: 4px; } #lain svg { margin: 0 3px; } #konsep [aria-current] { font-size: 15px; gap: 8px; padding-right: 12px; } }   /* sempit: tinggal gambarnya; nama konsep yang aktif tetap terbaca */

@@ -2,20 +2,12 @@
 // Semua efek membaca keadaan fisika yang sama, jadi besarnya selalu cocok dengan yang terjadi. Mau efek baru? Tambahkan sumbernya di perbarui().
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { F, UDARA, film } from './cahaya.js';
+import { F, film } from './cahaya.js';
 import { buatAir } from './air.js';
+import { buatButiran, buatGumpalan, sebar } from './butir.js';
 import { buatGas } from './gas.js';
-import { gumpal, pipa } from './tanaman.js';
+import { pipa } from './tanaman.js';
 
-const sebar = (a, b) => a + Math.random() * (b - a);
-
-/** Gumpalan tanah, salju, atau pasir yang terlempar: memantul, menggelinding, lalu mengecil. */
-function buatGumpalan(adegan, medan, K, N) {
-  const m = new THREE.InstancedMesh(gumpal([[0, 0, 0, 1]], K.bongkah, { detail: 1, benjol: .45 }), film({ gores: .04 }), N), S = Array.from({ length: N }, () => ({ p: new THREE.Vector3(0, -99, 0), v: new THREE.Vector3(), q: new THREE.Vector3(), r: 0, sisa: 0 })), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), U = new THREE.Vector3(); let i = 0;
-  m.castShadow = m.receiveShadow = true; m.frustumCulled = false; adegan.add(m);
-  return { lempar(x, y, z, vx, vy, vz, r) { const s = S[i = (i + 1) % N]; s.p.set(x, y, z); s.v.set(vx, vy, vz); s.q.set(sebar(-9, 9), sebar(-9, 9), sebar(-9, 9)); s.r = r; s.sisa = sebar(1.4, 2.6); },
-    perbarui(dt) { S.forEach((s, j) => { if (s.sisa > 0) { s.sisa -= dt; s.v.y -= 9.81 * dt; s.p.addScaledVector(s.v, dt); const h = medan.H(s.p.x, s.p.z) + s.r * .6; if (s.p.y < h) { s.p.y = h; if (s.v.y < 0) s.v.y *= -.36; s.v.x *= .72; s.v.z *= .72; } } const k = s.r * Math.min(1, Math.max(0, s.sisa) / .5); E.set(s.q.x * s.sisa, s.q.y * s.sisa, s.q.z * s.sisa); m.setMatrixAt(j, M.compose(s.p, Q.setFromEuler(E), U.set(k, k * .8, k))); }); m.instanceMatrix.needsUpdate = true; } };
-}
 /** Jejak ban: pita yang menggelapkan tanah di bawahnya. Ujung pita selalu persis di titik sentuh ban, tidak pernah mendahuluinya. */
 function buatJejak(adegan, medan, warna, N = 260) {
   const g = new THREE.BufferGeometry(), P = new THREE.BufferAttribute(new Float32Array(N * 12), 3), A = new THREE.BufferAttribute(new Float32Array(N * 12), 3), I = []; for (let i = 0; i < N; i++) I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3); P.setUsage(THREE.DynamicDrawUsage); A.setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', P); g.setAttribute('isi', A); g.setIndex(I);
@@ -26,16 +18,6 @@ function buatJejak(adegan, medan, warna, N = 260) {
   return { sentuh(nama, x, z, l, kuat) {   // panggil tiap bingkai selama ban menyentuh tanah; kuat = 0 memutus jejaknya
     let r = roda.get(nama); if (!kuat) { roda.delete(nama); return; } if (!r || Math.abs(x - r.x) > 3) { r = { x, u: r?.u || 0, k: kuat, i: i = (i + 1) % N }; roda.set(nama, r); tulis(r.i * 4, x, z, l, r.u, kuat); }
     const u = r.u + Math.abs(x - r.x); tulis(r.i * 4 + 2, x, z, l, u, kuat); if (Math.abs(x - r.x) > .24) { Object.assign(r, { x, u, k: kuat, i: i = (i + 1) % N }); tulis(r.i * 4, x, z, l, u, kuat); tulis(r.i * 4 + 2, x, z, l, u, kuat); } P.needsUpdate = A.needsUpdate = true; } };
-}
-/** Butiran yang melayang di udara: serbuk sari, salju, debu gurun. Kotaknya mengikuti kamera dan isinya berputar, jadi tidak pernah habis. */
-function buatButiran(adegan, K, hemat) {
-  const [warna, banyak, turun, terang = 1] = K.udara, n = Math.round((hemat ? 160 : 420) * banyak), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: n * 3 }, () => Math.random()), 3));
-  const m = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { ...F, uWarna: { value: new THREE.Color(warna).multiplyScalar(terang) } }, transparent: true, depthWrite: false,
-    vertexShader: `uniform float fWaktu, fAngin; varying float vA; const vec3 B = vec3(46., 17., 26.); void main() { vec3 a = position * B, f = position.yzx * 6.283; a += vec3(-fAngin * 1.4, ${(-turun).toFixed(2)}, .1) * fWaktu * (.6 + .8 * position.z) + vec3(sin(fWaktu * .7 + f.x), .5 * sin(fWaktu * .9 + f.y), cos(fWaktu * .6 + f.z)) * .5; vec3 c = cameraPosition + vec3(0., 0., -14.); vec3 p = mod(a - c, B) - B * .5; vA = smoothstep(0., .12, 1. - max(max(abs(p.x) / B.x, abs(p.y) / B.y), abs(p.z) / B.z) * 2.) * (.35 + .65 * fract(position.x * 7.)); vec4 v = viewMatrix * vec4(p + c, 1.); gl_Position = projectionMatrix * v; gl_PointSize = projectionMatrix[1][1] * ${turun > .4 ? '34' : '20'}. * (.5 + position.y) / -v.z * float(${typeof devicePixelRatio === 'number' ? Math.min(devicePixelRatio, 2).toFixed(1) : '1.0'}); }`,
-    fragmentShader: `varying float vA; uniform vec3 uWarna, fSurya, fTeduh; void main() { float r = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(uWarna * (fSurya * .7 + fTeduh * .6), vA * smoothstep(1., .3, r) * .8);
-      #include <tonemapping_fragment>
-      #include <colorspace_fragment>
-    }` })); m.frustumCulled = false; m.renderOrder = 4; adegan.add(m);
 }
 /** Tabung jet gemuk di bak, inti semburannya, dan lampunya. Lidah apinya sendiri datang dari gas.js. */
 function buatJet(induk, [x, y, z]) {

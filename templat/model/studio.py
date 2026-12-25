@@ -20,14 +20,15 @@ def bahan(lokal=False, debu=1.0, debuTinggi=True):
     def bising(sk, det=3, skala=None, jenis='ShaderNodeTexNoise', kasar=.5):
         n = N(jenis); n.inputs['Scale'].default_value = sk
         if jenis == 'ShaderNodeTexNoise': n.inputs['Detail'].default_value = det; n.inputs['Roughness'].default_value = kasar
-        if skala: mp = N('ShaderNodeMapping'); mp.inputs['Scale'].default_value = skala; L(pos, mp.inputs[0]); L(mp.outputs[0], n.inputs[0])
+        if skala: mp = N('ShaderNodeMapping'); L(skala, mp.inputs['Scale']) if hasattr(skala, 'links') else setattr(mp.inputs['Scale'], 'default_value', skala); L(pos, mp.inputs[0]); L(mp.outputs[0], n.inputs[0])
         else: L(pos, n.inputs[0])
         return n.outputs[0]
     def ao(d, dalam=False, s=6): n = N('ShaderNodeAmbientOcclusion', inside=dalam, samples=s, only_local=lokal or dalam); n.inputs['Distance'].default_value = d; return n.outputs[1]
-    cat_, logam, kain, polos, karet, krom, bulu, kulit, kayuz = (apa(k) for k in (CAT, LOGAM, KAIN, POLOS, KARET, KROM, BULU, KULIT, KAYUZ)); kayu = apa(KAYU, KAYUZ)
+    cat_, logam, kain, polos, karet, krom, bulu, kulit = (apa(k) for k in (CAT, LOGAM, KAIN, POLOS, KARET, KROM, BULU, KULIT)); kayu = apa(KAYU, KAYUZ, KAYUY)
     celah = ao(.10); nt = N('ShaderNodeBevel', samples=8); nt.inputs[0].default_value = .010; dt = N('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L(nt.outputs[0], dt.inputs[0]); L(geo.outputs[1], dt.inputs[1]); tepi = mat('MULTIPLY', mat('SUBTRACT', 1, dt.outputs[1], clamp=True), ramp(celah, .72, .90)); b1, b2, b3 = bising(3.2, 4), bising(14, 5), bising(55, 4)
     # warna dasar
-    arah = lambda sk, d, a, b: mat('ADD', mat('MULTIPLY', bising(sk, d, (a, b, b)), mat('SUBTRACT', 1, kayuz)), mat('MULTIPLY', bising(sk, d, (b, a, b)), kayuz)); serat = arah(5, 5, .35, 9); urat = arah(26, 4, .12, 5)
+    def arah(sk, d, a, b): v = N('ShaderNodeCombineXYZ'); [L(mat('MULTIPLY_ADD', apa(j), a - b, b), v.inputs[i]) for i, j in enumerate((KAYU, KAYUZ, KAYUY))]; return bising(sk, d, v.outputs[0])   # bising ditarik memanjang searah serat tiap jenis kayu
+    serat = arah(5, 5, .35, 9); urat = arah(26, 4, .12, 5)
     aus = mat('MULTIPLY', mat('MULTIPLY', ramp(tepi, .03, .12), ramp(b2, .57, .64)), cat_)   # cat terkelupas tipis di tepi sampai logam terlihat, hanya di sudut yang sering terbentur
     dbk = mat('MULTIPLY', mat('SUBTRACT', 1, ramp(sep.outputs[2], -.45, .30)), ramp(bising(4.5, 5), .36, .70)) if debuTinggi else 0.0; dcl = mat('MULTIPLY', mat('SUBTRACT', 1, ramp(celah, .25, .85)), ramp(b1, .3, .62, .15, .7))   # debu jalan: naik dari bawah dan mengendap di celah
     db = mat('MULTIPLY', mat('ADD', mat('MULTIPLY', dbk, .34), mat('MULTIPLY', dcl, .20), clamp=True), debu); db = mat('MULTIPLY', db, mat('SUBTRACT', 1, mat('ADD', mat('MULTIPLY', bulu, .8), mat('MULTIPLY', karet, .62))))

@@ -4,49 +4,63 @@ Semuanya dibuat kode saat halaman dibuka. Tidak ada model dan gambar yang diundu
 
 | Bagian | Berkas |
 |---|---|
-| Garis jalan yang dipakai fisika dan gambar | `src/jalan.js` |
-| Tanah, tebing, batu, kolam, pegunungan | `src/medan.js` |
-| Rumput, bunga, pohon, jamur, kaktus | `src/tanaman.js` |
+| Dunia keliling: tanah lapang, lalu hutan atau rumah di sekelilingnya | `src/lapang.js` |
+| Dunia berjalan: jalan berbukit, tebing, kolam | `src/medan.js`, garis jalannya di `src/jalan.js` |
+| Bahan tanah, paving, batu, pegunungan, cara menanam | `src/tanah.js` |
+| Rumput, bunga, pohon, jamur, kaktus, rumah, peti, bangku | `src/tanaman.js` |
 | Kubah langit, matahari, bintang, awan | `src/langit.js` |
-| Air | `src/air.js` |
+| Air mengalir | `src/air.js` |
+| Genangan dan tanah basah | `src/basah.js` ([cahaya.md](cahaya.md)) |
 | Warna dan jumlah semuanya | `src/konsep.js` |
 
 ## Lima lapis
 
 Kedalaman datang dari susunan, bukan dari kabur lensa.
 
-| Lapis | Letak (z) | Sifatnya |
-|---|---|---|
-| 1. Depan | 4 sampai 8 m di depan jalan | tanaman, sebagian terpotong tepi layar |
-| 2. Panggung | -3 sampai 3 | jalan dan benda utama; paling tajam dan paling bersih |
-| 3. Hiasan | -3 sampai -9 | bunga, semak, benda dari Blender |
-| 4. Hutan | -9 sampai -62 | pohon, makin jauh makin besar dan makin pucat |
-| 5. Kejauhan | cincin 125, 185, dan 255 m | tiga punggung berlapis kabut, lalu langit |
+| Lapis | Panggung berjalan (z) | Panggung keliling (jarak dari pusat) | Sifatnya |
+|---|---|---|---|
+| 1. Depan | 4 sampai 8 | rumput dan benda di tepi lapangan, 3,5 sampai 8 m | sebagian terpotong tepi layar |
+| 2. Panggung | -3 sampai 3 | tanah terinjak, jari-jari 3,4 m | benda utama; paling tajam dan paling bersih |
+| 3. Hiasan | -3 sampai -9 | 3,5 sampai 18 m | bunga, semak, benda dari Blender |
+| 4. Hutan | -9 sampai -62 | 16 sampai 66 m | pohon atau rumah, makin jauh makin besar dan makin pucat |
+| 5. Kejauhan | cincin 125, 185, dan 255 m | sama | tiga punggung berlapis kabut, lalu langit |
 
-Bibir tebing di depan ditutup juntaian. Sambungan antara dua permukaan yang dibiarkan telanjang adalah tanda paling cepat bahwa sebuah dunia dibuat komputer.
+Sambungan antara dua permukaan yang dibiarkan telanjang adalah tanda paling cepat bahwa sebuah dunia dibuat komputer. Karena itu bibir tebing ditutup juntaian, dan tepi tanah lapang tidak rata serta ditaburi kerikil.
+
+## Satu baris, dua dunia
+
+Baris yang sama di `src/konsep.js` mengisi kedua panggung. Arti tiap kolomnya tertulis di atas berkas itu.
+
+- `tanam`: `['pohon', 6, -9, -22, 3.8, 5.6]` = resep, jumlah per 64 m, z dekat, z jauh, tinggi terkecil, tinggi terbesar. Di panggung keliling z menjadi jarak dari pusat, baris z positif dilewati, dan yang tinggi digeser lebih jauh supaya kamera tidak pernah masuk ke dalam pohon.
+- `lantai: 'ubin'`: jalan dan lapangannya menjadi paving.
+- `garis`: menimpa bentuk jalan untuk konsep itu saja, misalnya lebih datar.
+- `utama`: benda utama di panggung keliling, `'api'` atau id model.
+- `tata`: benda yang diletakkan satu per satu di sekeliling benda utama, `['bangku', 2.0, -.9, 20, .52]` = resep, x, z, putar, tinggi.
+- `genang`: genangan, untuk tanah basah.
 
 ## Tanah
 
-`H(x, z)` di `src/medan.js` memberi tinggi tanah di titik mana pun, dan di z = 0 sama persis dengan jalan yang dipakai fisika. Apa pun yang diletakkan di dunia bertanya ke sana: `benda.position.y = medan.H(x, z)`.
+`H(x, z)` memberi tinggi tanah di titik mana pun: `medan.H` di jalan, `lapang.H` di tanah lapang. Apa pun yang diletakkan di dunia bertanya ke sana: `benda.position.y = lapang.H(x, z)`.
 
-- Dibuat per potongan 64 m, satu potongan per bingkai, dan dibuang di belakang. Karena itu tidak pernah tersendat.
-- Titiknya rapat di dekat jalan (setengah meter) dan jarang di kejauhan.
-- Arah permukaannya dihitung dari beda tinggi, bukan dari segitiganya, jadi sambungan antar potongan tidak terlihat.
-- Warnanya dihitung per piksel dari derau: rumput tiga nada, jalan dengan alur roda, tebing berlapis mendatar, tanah yang menggelap di dekat air.
+- Di jalan, z = 0 sama persis dengan garis yang dipakai fisika. Dibuat per potongan 64 m, satu potongan per bingkai, dan dibuang di belakang. Karena itu tidak pernah tersendat.
+- Titiknya rapat di dekat benda utama dan jarang di kejauhan. Arah permukaannya dihitung dari beda tinggi, bukan dari segitiganya, jadi sambungannya tidak terlihat.
+- Warnanya dihitung per piksel dari derau: tiga nada, tepi yang tidak rata, tebing berlapis mendatar, tanah yang menggelap di dekat air dan di bawah pohon.
+- Corak baru untuk tanah yang diinjak (papan kayu, pelat besi, pasir bergaris) ditulis di `bahanTanah`, `src/tanah.js`, di sebelah paving yang sudah ada.
 
-Bentuk dasarnya di `src/jalan.js`: `gelombang: [[tinggi, kerapatan], ...]`. Tiga gelombang cukup: bukit besar, gundukan, riak.
+Bentuk jalannya di `src/jalan.js`: `gelombang: [[tinggi, kerapatan], ...]`. Tiga gelombang cukup: bukit besar, gundukan, riak.
 
 ## Tanaman
 
-Tiga alat, dan hampir semua yang tumbuh bisa dibuat dari ketiganya:
+Tiga alat, dan hampir semua yang tumbuh bisa dibuat dari ketiganya. Alat keempat untuk buatan manusia.
 
 | Alat | Untuk |
 |---|---|
-| `gumpal(bola, [atas, bawah], { detail, benjol, baur, daun, tutup, gepeng })` | tajuk, semak, salju, batu, buah. Bola yang melebur: arah permukaannya dibaurkan di pertemuan dan celahnya digelapkan. `daun: 1` memberi gambar dedaunan, `tutup` = warna yang menempel di atas (salju, pasir) |
-| `helai({ x, y, z, a, miring, bengkok, p, l, tebal, bentuk }, warna)` | rumput, daun, kelopak. Bertebal, bukan lembaran |
-| `pipa(titik, jari, warna, ruas, sisi)` | batang, dahan, kaktus, sulur. `jari` boleh fungsi `(t, sudut)`: rusuk, benjolan, ujung membulat |
+| `gumpal([[x, y, z, r], ...], [atas, bawah], { detail, benjol, baur, daun, tutup, gepeng })` | tajuk, semak, salju, batu, buah. Bola yang melebur: arah permukaannya dibaurkan di pertemuan dan celahnya digelapkan. `daun: 1` memberi gambar dedaunan, `tutup` = warna yang menempel di atas (salju, pasir) |
+| `helai({ x, y, z, a, miring, bengkok, p, l, tebal, bentuk }, [atas, bawah])` | rumput, daun, kelopak. Bertebal, bukan lembaran |
+| `pipa([[x, y, z], ...], jari, [atas, bawah], ruas, sisi)` | batang, dahan, kaktus, sulur. `jari` boleh fungsi `(t, sudut)`: rusuk, benjolan, ujung membulat |
+| `balok(w, h, d, x, y, z, [atas, bawah], { r, runcing, rx, ry, rz, nyala })` | peti, papan, dinding, atap. x, y, z = titik tengahnya. `nyala` membuatnya bercahaya sendiri, misalnya jendela |
 
-**Resep baru** adalah fungsi di `RESEP` yang mengembalikan daftar bentuk **setinggi 1 m dengan kaki di y = 0**. Contoh, karang untuk konsep bawah laut:
+**Resep baru** adalah fungsi di `RESEP` yang mengembalikan daftar bentuk **setinggi 1 m dengan kaki di y = 0, muka ke +z**. Contoh, karang untuk konsep bawah laut:
 
 ```js
 karang: () => [gumpal([[0, .06, 0, .2]], ['#ff9d86', '#8a2f68'], { detail: 3 }), ...ring(6, (a, i) => {
@@ -55,27 +69,33 @@ karang: () => [gumpal([[0, .06, 0, .2]], ['#ff9d86', '#8a2f68'], { detail: 3 }),
     t => (.085 - .02 * t) * (1 + .16 * Math.sin(t * 26)) * Math.sqrt(Math.max(.05, 1 - Math.max(0, t - .85) ** 2 / .0226)), ['#ffb09a', '#b23a74'], 22, 10); })],
 ```
 
-Lalu tanam di baris konsepnya: `['karang', 14, -2.9, -9, .5, 1.3]` = resep, jumlah per 64 m, z dekat, z jauh, tinggi terkecil, tinggi terbesar.
+Lalu tanam di baris konsepnya: `['karang', 14, -2.9, -9, .5, 1.3]`.
 
-- `dekat` (parameter kedua resep) benar untuk tanaman di depan z = -16. Yang jauh cukup `detail: 2`.
+- `dekat` (parameter kedua resep) salah untuk tanaman yang jauh; beri `detail` lebih rendah di situ. Patokannya, segitiga dekat dan jauh: semak 1.800 dan 700, pohon 6.400 dan 1.900. Tanpa beda: rumput 440, bunga 1.200, rumah 2.100.
 - Yang bergoyang didaftarkan di `LENTUR`: rumput .24, pohon .035. Goyangnya terjadi di shader, jadi ribuan helai tidak membebani prosesor, dan rumput rebah saat ada yang lewat.
 - Warna atas terang, warna bawah gelap dan **bergeser nada** (hijau ke biru, jingga ke merah), bukan sekadar lebih hitam.
 - Ragam datang dari ukuran, putaran, dan sedikit warna tiap salinan. Satu bentuk cukup untuk satu jenis.
 - Kelompokkan. Taburan yang rata terlihat seperti karpet; dua atau tiga ukuran berdekatan terlihat tumbuh.
 
-**Konsep tanpa tanaman** (kota, pabrik, dalam ruangan) memakai kolom yang sama. Resepnya saja yang lain: tiang, pipa, tumpukan peti, papan. Benda yang rumit dibuat di Blender dan masuk kolom `benda`.
+**Konsep tanpa tanaman** (kota, pabrik, dalam ruangan) memakai kolom yang sama. Resepnya saja yang lain: tiang, pipa, tumpukan peti, papan, rumah.
+
+- Buatan manusia berdiri rapi. Daftarkan resepnya di `BERJAJAR`: ia berjajar dan menghadap jalan atau pusat lapangan, tidak disebar acak.
+- `kampung` contohnya: rumah tiga warna, bangku, peti, atap di kejauhan. Resep `rumah` tersusun dari sekitar 20 `balok`.
+- Benda yang rumit atau dilihat dari dekat dibuat di Blender dan masuk kolom `benda`.
 
 ## Pegunungan
 
-`punggung: ['kubah' | 'runcing' | 'meja', [atas, bawah] x 3]`. Tiga cincin mengelilingi kamera dan berputar pelan menurut jauhnya, jadi yang dekat bergeser lebih cepat. Bentuk baru, misalnya deretan gedung, cukup menambah satu fungsi di `bentuk` dan `naik` di `src/medan.js`.
+`punggung: ['kubah', [atas, bawah], [atas, bawah], [atas, bawah]]`. Tiga cincin mengelilingi kamera dan berputar pelan menurut jauhnya, jadi yang dekat bergeser lebih cepat. Bentuknya `kubah`, `runcing`, `meja`, atau `atap` (deret atap kota dengan jendela menyala).
+
+Bentuk baru cukup satu isian di `PUNGGUNG`, `src/tanah.js`: `tinggi` tiap lapis, `garis` (satu puncak dilihat dari depan), `naik` (lerengnya dilihat dari samping), dan `warna` (coraknya, GLSL). Isian lainnya boleh kosong dan dijelaskan di atas tabel itu. Mulai dari menyalin yang paling mirip.
 
 Warna tiap lapis mendekati warna kaki langit. Sesudah kabut, lapis ketiga hampir menyatu dengannya.
 
 ## Langit dan awan
 
-Kubah gradasi empat warna, piringan matahari, dan pendarnya. Warna langit yang sama dipakai pantulan air dan logam.
+Kubah gradasi empat warna, piringan matahari, dan pendarnya. Warna langit yang sama dipakai pantulan air dan logam. Bintang muncul sendiri di langit yang gelap.
 
-Awan adalah **volume**, bukan gambar: tiga bentuk dipahat sekali dari gabungan bola ditambah derau sel, dasarnya dibuat rata, lalu sinar yang menembusnya dihitung sekalian dan disimpan. Menggambarnya tinggal membaca, karena itu murah. `awan: [warna terang, warna teduh, banyaknya]`.
+Awan adalah **volume**, bukan gambar: tiga bentuk dipahat sekali dari gabungan bola ditambah derau sel, dasarnya dibuat rata, lalu sinar yang menembusnya dihitung sekalian dan disimpan. Menggambarnya tinggal membaca, karena itu murah. `awan: [warna terang, warna teduh, banyaknya]`. Kamera yang mengitari benda meminta awan di semua arah: `pasangLangit(adegan, renderer, K, hemat, { keliling: true })`.
 
 ## Air
 
@@ -88,9 +108,11 @@ Air dihitung sebagai permukaan yang mengalir (persamaan air dangkal, petak sekit
 
 Memakainya untuk benda selain roda: beri `air.perbarui` daftar silinder `{ x, y, z, R, l, vx, w }`. Kaki, perahu, atau bola cukup didekati dengan silinder.
 
+Air ini hanya di panggung berjalan. Untuk benda diam di tanah basah pakai genangan (`src/basah.js`): lebih murah dan memantulkan seluruh adegan.
+
 ## Menjaga tetap ringan
 
-- Semua yang berulang digambar sebagai satu `InstancedMesh` per jenis per potongan.
+- Semua yang berulang digambar sebagai satu `InstancedMesh` per jenis per potongan. Di tanah lapang yang tinggi dibagi enam arah, jadi yang di belakang kamera tidak digambar.
 - HP: jumlah tanaman 55%, resolusi awan dan bayangan turun, langkah gas berkurang. Semuanya lewat satu pilihan `hemat`.
 - Bila berat, kurangi berurutan: kerapatan piksel, jumlah rumput, jumlah pohon jauh, langkah awan. Jangan mengurangi kelima lapisnya.
 
@@ -100,7 +122,9 @@ Memakainya untuk benda selain roda: beri `air.perbarui` daftar silinder `{ x, y,
 |---|---|
 | Dunia terasa sepi dan datar | Lapis 1 atau 4 kosong. Isi keduanya sebelum menambah detail lain |
 | Tanaman berjajar rapi | Rentang ukurannya terlalu sempit, atau jumlahnya terlalu banyak |
-| Tanaman menembus benda | Bendanya belum ada di kolom `benda`; fungsi `terisi` di `src/medan.js` yang menjaga jaraknya |
+| Rumah miring atau menghadap ke mana-mana | Resepnya belum terdaftar di `BERJAJAR` |
+| Tanaman menembus benda | Di jalan: bendanya belum ada di kolom `benda`. Di lapangan: `terisi(x, z)` belum menyebut tempat itu |
 | Bentuk pipa terlihat dari dalam | Urutan titiknya terbalik. Pakai `pipa` yang ada, jangan membuat selongsong sendiri |
 | Garis tegak di pegunungan | Dua ujung cincinnya tidak bertemu. Deraunya harus berulang tepat satu putaran |
 | Potongan tanah muncul tiba-tiba | `medan.siapkan(x)` tidak dipanggil tiap bingkai |
+| Pegunungan tidak ikut bergeser, ujungnya terlihat | `medan.ikuti(kamera)` atau `lapang.ikuti(kamera)` tidak dipanggil tiap bingkai |

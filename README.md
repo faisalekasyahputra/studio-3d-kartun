@@ -4,7 +4,7 @@ Skill untuk agen AI agar bisa membuat 3D seperti studio game: **bentuknya kartun
 
 Benda dibentuk dan dipanggang di Blender, lalu hidup di web bersama alam, cahaya, asap, api, dan air yang sungguh dihitung. Temanya bebas, gayanya tetap.
 
-![Empat konsep contoh: padang semi, lembah salju, gurun senja, hutan malam](gambar/konsep.jpg)
+![Satu truk di lima konsep contoh: padang semi, lembah salju, gurun senja, hutan malam, kampung hujan; lalu api unggun di salju](gambar/konsep.jpg)
 
 ## Pasang
 
@@ -37,14 +37,18 @@ git clone https://github.com/faisalekasyahputra/studio-3d-kartun "$HOME/.claude/
 Buka sesi baru, lalu tulis apa yang ingin dibuat. Contohnya:
 
 ```text
-Pakai skill studio-3d-kartun. Buat pasar malam sehabis hujan, gerobak mi sebagai benda utamanya, uap mengepul dari pancinya.
+Pakai skill studio-3d-kartun. Buat pasar malam sehabis hujan: gerobak mi jadi benda utamanya, uap mengepul dari pancinya, jalanannya basah.
 ```
 
 ```text
-Pakai skill studio-3d-kartun. Tambahkan api unggun dan asapnya ke adegan three.js di folder ini.
+Pakai skill studio-3d-kartun. Tambahkan api unggun dan asapnya ke adegan three.js di folder ini, dan buat adegannya bergaya sama dengan skill itu.
 ```
 
 Agennya mengisi kartu gaya dulu, lalu menunjukkan gambar di setiap langkah supaya kamu bisa mengoreksi sejak awal.
+
+Dua kalimat itu sudah dicoba pada agen yang baru pertama kali membuka skill ini, tanpa koreksi di tengah jalan dan tanpa layanan berbayar. Atas: adegan awalnya, lalu sesudah agennya selesai. Bawah: pasar malam yang dimulai dari nol.
+
+![Adegan three.js polos menjadi perkemahan senja dengan api unggun; pasar malam sehabis hujan dengan gerobak mi](gambar/hasil.jpg)
 
 ## Coba contohnya
 
@@ -55,7 +59,12 @@ npm install
 npm run dev
 ```
 
-Buka alamat yang dicetaknya. Tombol di atas mengganti konsep, panah kanan gas, panah kiri rem, spasi jet. Di HP memakai pedal di layar.
+Buka alamat yang dicetaknya. Tombol di atas mengganti konsep, tombol di kanan atas berpindah panggung.
+
+| Panggung | Kendalinya |
+|---|---|
+| Berkendara | panah kanan gas, panah kiri rem, spasi jet; di HP memakai pedal di layar |
+| Keliling | seret untuk mengitari, gulir atau cubit untuk mendekat, panah untuk berputar |
 
 ## Cara membentuknya
 
@@ -65,9 +74,9 @@ Siluet, tanah liat, bahan, lalu dunianya. Bentuk ditulis sebagai kode, jadi bisa
 
 ## Efeknya
 
-Asap, api, dan debu dihitung sebagai gas di kartu grafis. Air dihitung sebagai air. Semuanya keluar dari sebabnya: ban yang selip, roda yang masuk kolam, benda yang jatuh.
+Asap, api, dan debu dihitung sebagai gas di kartu grafis. Air dihitung sebagai air. Semuanya keluar dari sebabnya: kayu yang terbakar, ban yang selip, roda yang masuk kolam, benda yang jatuh.
 
-![Api unggun dan air mancur, ledakan, serpihan, semburan jet, cipratan kolam, serbuk salju](gambar/efek.jpg)
+![Api unggun, ledakan, asap dan serpihannya, genangan sehabis hujan, cipratan kolam, semburan jet](gambar/efek.jpg)
 
 ## Isinya
 
@@ -79,8 +88,8 @@ Asap, api, dan debu dihitung sebagai gas di kartu grafis. Air dihitung sebagai a
 | [cahaya.md](references/cahaya.md), [alam.md](references/alam.md) | langit, sinar, kabut, tanah, tanaman, batu, kejauhan |
 | [efek.md](references/efek.md), [gerak.md](references/gerak.md) | asap, api, air, serpihan, bobot, pegas, suara |
 | [tokoh.md](references/tokoh.md), [gambar.md](references/gambar.md), [prompt.md](references/prompt.md) | tokoh, gambar konsep, ikon, dan kalimat siap pakainya |
-| [uji.md](references/uji.md) | memeriksa hasil, laju, dan HP |
-| [templat/](templat) | panggung yang bisa langsung dijalankan: empat konsep, satu truk, satu lentera, semua efek |
+| [uji.md](references/uji.md) | memotret dan memeriksa hasil, laju, HP, dan memindahkannya ke proyek lain |
+| [templat/](templat) | dua panggung yang bisa langsung dijalankan: lima konsep, truk, lentera, api unggun, semua efek |
 
 ## Sudah dan belum dicoba
 

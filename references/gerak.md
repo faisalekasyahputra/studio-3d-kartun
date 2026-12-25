@@ -31,6 +31,8 @@ const g = pegas(s, 0, dt, 260, 14); badan.scale.set(1 - g * .5, 1 + g, 1 - g * .
 
 Gepeng dan memanjang paling banyak 12%, dan isinya tetap: yang memendek ke bawah harus melebar ke samping. Benda besi hampir tidak gepeng, tetapi seluruh badannya mengayun di suspensinya.
 
+Tutup, pintu, dan tuas yang berputar di engselnya dipisahkan sejak di Blender: [geometri.md](geometri.md), "Bagian yang bergerak".
+
 ## Fisika kendaraan
 
 `src/fisika.js` memakai planck di bidang x-y, 240 langkah per detik, terpisah dari laju gambar. Angkanya di `src/kendaraan.js`.
@@ -52,7 +54,18 @@ Gerak dasarnya ada di `src/tokoh.js`: badan condong melawan percepatan, tangan m
 
 ## Kamera
 
-- Lensa panjang (30 derajat), rendah, benda di sepertiga kiri menghadap ke ruang kosong.
+Keduanya memakai lensa panjang (30 derajat) dan letak yang rendah: itulah yang membuat benda kecil terasa besar dan rapi.
+
+**Mengitari benda diam** (`src/keliling.js`):
+
+- 9,5 m dari bendanya, 7 derajat di atas mendatar, melihat ke tinggi 1,15 m.
+- Boleh didekati sampai 3,6 m dan dijauhi sampai 14 m, tidak pernah turun ke bawah tanah.
+- Layar tegak: lensanya dilebarkan, bukan bendanya yang terpotong.
+- Diseret dengan jari atau tetikus, gulir atau cubit untuk mendekat, panah untuk berputar. Berhentinya halus.
+
+**Mengikuti benda berjalan** (`src/main.js`):
+
+- Benda di sepertiga kiri, menghadap ke ruang kosong.
 - Mundur sedikit saat kencang: 15,5 m + 0,2 x laju.
 - Mengejar dengan halus, mendatar lebih cepat daripada tegak, jadi gundukan terasa pada bendanya, bukan pada layarnya.
 - Guncangan mendarat paling banyak 30 cm dan hilang dalam setengah detik (`exp(-7 dt)`).
@@ -60,7 +73,7 @@ Gerak dasarnya ada di `src/tokoh.js`: badan condong melawan percepatan, tangan m
 
 ## Angin
 
-Satu angka `angin` per konsep menggerakkan rumput, daun, asap, dan butiran sekaligus. Arahnya sama, itulah yang membuatnya terasa satu udara. Tiap tanaman mulai dari awalan berbeda, dengan dua ayunan yang lajunya tidak kelipatan.
+Satu angka `angin` per konsep menggerakkan rumput, daun, asap, percik, dan butiran sekaligus. Arahnya sama, itulah yang membuatnya terasa satu udara. Tiap tanaman mulai dari awalan berbeda, dengan dua ayunan yang lajunya tidak kelipatan.
 
 ## Suara dari kode
 

@@ -10,7 +10,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THR
 const POSE = { pinggul: .6, paha: V(1, .1, .34), betis: V(.42, -1, .06), telapak: V(1, .05, .12), siku: V(-.5, -.8, .7), lutut: V(1, .5, .6) };   // pinggul = tinggi tulang Hips saat duduk (permukaan jok .42)
 
 async function muat(nama) {
-  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${import.meta.env.BASE_URL}tokoh/${nama}.glb`), akar = new THREE.Group(), T = {};
+  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${import.meta.env?.BASE_URL ?? './'}tokoh/${nama}.glb`), akar = new THREE.Group(), T = {};
   scene.traverse(o => { if (o.isBone) T[o.name] = o; if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; sinema(o.material); } });   // kotak pembatas kulit tidak ikut bergerak: tanpa ini tokohnya bisa hilang di tepi layar
   const kurang = ['Hips', 'Spine02', 'Head', ...SISI.flatMap(([S]) => ['Arm', 'ForeArm', 'Hand', 'UpLeg', 'Leg', 'Foot'].map(n => S + n))].filter(n => !T[n]); if (kurang.length) throw Error('tulang tidak ada: ' + kurang.join(' '));
   const b = new THREE.Box3().setFromObject(scene, true), s = 1.9 / (b.max.y - b.min.y), bungkus = new THREE.Group(); bungkus.add(scene); bungkus.scale.setScalar(s); bungkus.rotation.y = Math.PI / 2; bungkus.position.y = -b.min.y * s; akar.add(bungkus);   // GLB menghadap +z, panggung menghadap +x

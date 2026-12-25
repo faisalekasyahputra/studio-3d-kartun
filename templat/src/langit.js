@@ -12,7 +12,7 @@ export const uLangit = { value: [0, 1, 2, 3].map(() => new THREE.Color()) };
 const kubahBahan = piring => new THREE.ShaderMaterial({ uniforms: { ...F, uLangit }, side: THREE.BackSide, depthWrite: false,
   vertexShader: 'varying vec3 vA; void main() { vA = position; gl_Position = projectionMatrix * mat4(mat3(modelViewMatrix)) * vec4(position, 1.); gl_Position.z = gl_Position.w * .99999; }',
   fragmentShader: `varying vec3 vA; ${UDARA}${LANGIT}
-    void main() { vec3 d = normalize(vA), c = langit(d); float s = dot(d, fPiring); c = mix(c, fSurya * ${piring.toFixed(1)}, smoothstep(.99885, .9992, s)); c += uLangit[3] * (.35 * smoothstep(.985, .9992, s) + .16 * smoothstep(.93, 1., s)); c = mix(c, mix(fKabut, fKabutM, .75 * pow(max(s, 0.), 7.)), smoothstep(.05, -.02, d.y));
+    void main() { vec3 d = normalize(vA), c = langit(d); float s = dot(d, fPiring); c = mix(c, fSurya * ${piring.toFixed(2)} / max(fSurya.r, max(fSurya.g, fSurya.b)), smoothstep(.99885, .9992, s)); c += uLangit[3] * (.35 * smoothstep(.985, .9992, s) + .16 * smoothstep(.93, 1., s)); c = mix(c, mix(fKabut, fKabutM, .75 * pow(max(s, 0.), 7.)), smoothstep(.05, -.02, d.y));
       vec3 q = d * 70., g = floor(q); float h = fract(sin(dot(g, vec3(12.9898, 78.233, 37.719))) * 43758.5453), gelap = smoothstep(.16, .03, dot(c, vec3(.3, .6, .1)));   // bintang muncul sendiri di langit yang gelap
       c += gelap * smoothstep(.965, 1., h) * smoothstep(.3, .05, length(fract(q) - .5)) * (.6 + .4 * sin(fWaktu * (1. + 3. * fract(h * 91.)) + h * 400.)) * 1.3;
       gl_FragColor = vec4(c, 1.);
@@ -51,15 +51,16 @@ const awanBahan = (tA, langkah) => new THREE.ShaderMaterial({ uniforms: { ...F, 
       #include <colorspace_fragment>
       gl_FragColor = vec4(gl_FragColor.rgb * A, A); }` });
 
-export function pasangLangit(adegan, renderer, K, hemat = false) {
-  K.langit.forEach((w, i) => uLangit.value[i].set(w)); const grup = new THREE.Group(), kubah = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), kubahBahan(1.5)); kubah.frustumCulled = false; kubah.renderOrder = -9; grup.add(kubah);
+/** keliling = true untuk kamera yang bisa berputar penuh: awannya tersebar ke segala arah, bukan hanya di belakang panggung */
+export function pasangLangit(adegan, renderer, K, hemat = false, { keliling = false } = {}) {
+  K.langit.forEach((w, i) => uLangit.value[i].set(w)); const grup = new THREE.Group(), kubah = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), kubahBahan(1.6)); kubah.frustumCulled = false; kubah.renderOrder = -9; grup.add(kubah);
   // Pantulan untuk logam dan kaca: langit yang sama ditambah matahari terang
   const L = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer), lantai = new THREE.Mesh(new THREE.CircleGeometry(30, 24).rotateX(-Math.PI / 2).translate(0, -4, 0), new THREE.MeshBasicMaterial({ color: K.pantul })); L.add(new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), kubahBahan(1)), lantai);
   const lampu = new THREE.Mesh(new THREE.SphereGeometry(5, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(K.cahaya[0]).multiplyScalar(14) })); lampu.position.copy(F.fArah.value).multiplyScalar(30); L.add(lampu); L.children[0].scale.setScalar(80); adegan.environment = pm.fromScene(L, .02).texture; adegan.environmentIntensity = .75; pm.dispose();
 
-  const r = acak(91), jumlah = Math.round((hemat ? 9 : 15) * K.awan[2]), bentuk = [11, 29, 47].map(b => ukirAwan(b, hemat ? [52, 32, 32] : [80, 50, 50], F.fArah.value.toArray())).map(t => awanBahan(t, hemat ? 16 : 28)), G = new THREE.BoxGeometry(2, 2, 2);
+  const r = acak(91), busur = keliling ? 6.283 : 2.5, jumlah = Math.round((hemat ? 9 : 15) * K.awan[2] * (keliling ? 1.7 : 1)), bentuk = [11, 29, 47].map(b => ukirAwan(b, hemat ? [52, 32, 32] : [80, 50, 50], F.fArah.value.toArray())).map(t => awanBahan(t, hemat ? 18 : 48)), G = new THREE.BoxGeometry(2, 2, 2);
   for (const m of bentuk) { m.uniforms.uTerang.value.set(K.awan[0]); m.uniforms.uGelap.value.set(K.awan[1]); }
-  const awan = Array.from({ length: jumlah }, (_, i) => { const a = ((i + r() * .7) / jumlah - .5) * 2.5, jauh = 420 + r() * 520, l = 46 + r() * 52, m = new THREE.Mesh(G, bentuk[i % 3]); m.scale.set(l, l * .62, l * .62); m.userData = { a, jauh, y: jauh * (.075 + r() * .2) }; m.renderOrder = -8 + (940 - jauh) / 1000; m.frustumCulled = false; grup.add(m); return m; });
+  const awan = Array.from({ length: jumlah }, (_, i) => { const a = ((i + r() * .7) / jumlah - .5) * busur, jauh = 420 + r() * 520, l = 46 + r() * 52, m = new THREE.Mesh(G, bentuk[i % 3]); m.scale.set(l, l * .62, l * .62); m.userData = { a, jauh, y: jauh * (.075 + r() * .2) }; m.renderOrder = -8 + (940 - jauh) / 1000; m.frustumCulled = false; grup.add(m); return m; });
   adegan.add(grup);
   return { grup, ikuti(kamera, waktu) { grup.position.copy(kamera.position); for (const m of awan) { const a = m.userData.a + waktu * .0011 - kamera.position.x * .00016; m.position.set(Math.sin(a) * m.userData.jauh, m.userData.y, -Math.cos(a) * m.userData.jauh); } } };
 }

@@ -2,11 +2,13 @@
 
 Diisi sebelum membuat apa pun, dibaca paling awal di setiap sesi, diperbarui paling akhir. Satu baris per isian. Isian yang kosong berarti belum siap mulai.
 
+Kartu ini milik proyek. Bila panggungnya folder terpisah, simpan kartunya di folder utama proyek itu.
+
 ## Konsep (berubah di tiap proyek)
 
 - Tempat dan waktu:
 - Tiga kata suasana:
-- Benda utama:
+- Benda utama, dan ia diam atau berjalan:
 - Cahaya datang dari (benda yang bisa ditunjuk):
 - Langit: puncak `#`, tengah `#`, kaki langit `#`, sekitar matahari `#`
 - Cahaya `#`, isi bayangan `#`, pantulan tanah `#`, satu warna aksen `#`

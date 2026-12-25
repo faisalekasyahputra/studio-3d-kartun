@@ -72,5 +72,5 @@ export function pasangCahaya(adegan, K, hemat = false) {
   F.fSurya.value.set(K.cahaya[0]).multiplyScalar(K.cahaya[1] / Math.PI); F.fTeduh.value.set(K.teduh[0]).multiplyScalar(K.teduh[1] / Math.PI); F.fPantul.value.set(K.pantul); F.fKabut.value.set(K.kabut[0]); F.fKabutM.value.set(K.kabut[1]); F.fJarak.value.set(K.kabut[2], K.kabut[3]);
   const surya = new THREE.DirectionalLight(...K.cahaya), isi = new THREE.HemisphereLight(K.teduh[0], K.pantul, K.teduh[1]), L = hemat ? 17 : 26, T = hemat ? 13 : 18;
   surya.castShadow = true; surya.shadow.mapSize.setScalar(hemat ? 1024 : 2048); Object.assign(surya.shadow.camera, { left: -L, right: L, top: T, bottom: -T, near: 1, far: 110 }); surya.shadow.normalBias = .045; surya.shadow.bias = -.0004; surya.shadow.radius = 2.4; adegan.add(surya, surya.target, isi);
-  return { surya, isi, ikuti(x, y) { surya.target.position.set(x, y, -3); surya.position.copy(surya.target.position).addScaledVector(F.fArah.value, 55); } };   // bayangan tajam hanya di sekitar benda utama
+  return { surya, isi, ikuti(x, y, z = -3) { surya.target.position.set(x, y, z); surya.position.copy(surya.target.position).addScaledVector(F.fArah.value, 55); } };   // bayangan tajam hanya di sekitar benda utama
 }

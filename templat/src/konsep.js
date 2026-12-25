@@ -6,12 +6,17 @@
 //   dari       arah datangnya cahaya | matahari = arah piringan yang terlihat. Keduanya sengaja dipisah: cahaya datang dari samping depan supaya benda terbaca, piringannya di belakang supaya tepi menyala
 //   kabut      [warna jauh, warna ke arah matahari, mulai (m), tebal (m)]
 //   tanah, jalan, tebing = [utama, gelap, terang] | batu = [terang, gelap, penutup atas: lumut, salju, pasir]
-//   punggung   bentuk pegunungan: kubah | runcing | meja, lalu tiga lapis [atas, bawah] dari dekat ke jauh
-//   tanam      [resep di tanaman.js, jumlah per 64 m, z dekat, z jauh, tinggi terkecil, tinggi terbesar]. z negatif = di belakang jalan, positif = di depan kamera
+//   punggung   bentuk pegunungan (tabel PUNGGUNG di tanah.js): kubah | runcing | meja | atap (deret atap kota), lalu tiga lapis [atas, bawah] dari dekat ke jauh
+//   tanam      [resep di tanaman.js, jumlah per 64 m, z dekat, z jauh, tinggi terkecil, tinggi terbesar]. z negatif = di belakang jalan, positif = di depan kamera. Di panggung keliling jarak itu menjadi jarak dari pusat, dan baris z positif dilewati
 //   bibir      juntaian di tepi tebing depan: [resep, jumlah per 64 m, panjang terkecil, terbesar]
 //   air        [dangkal, dalam, keruh (makin besar makin cepat pekat), seringnya 0..1]
 //   benda      model dari model/benda/ di sepanjang jalan: [id, tiap berapa meter, z, putar (derajat), cat [utama, kedua, aksen] atau null untuk warna aslinya, nyala [x, y, z, warna, kuat, jangkauan] bila ia sumber cahaya]
-//   udara      butiran melayang: [warna, banyaknya, laju turun m/dtk, terang (di atas 1 = menyala sendiri)] | debu = warna debu ban | bongkah = warna gumpalan yang terlempar ban | jejak = warna yang menggelapkan tanah di bekas ban
+//   udara      butiran melayang: [warna, banyaknya, laju turun m/dtk (di atas 3 menjadi garis hujan), terang (di atas 1 = menyala sendiri)] | debu = warna debu ban | bongkah = warna gumpalan yang terlempar ban | jejak = warna yang menggelapkan tanah di bekas ban
+// Boleh kosong:
+//   lantai     'ubin' = jalan dan lapangannya paving, bukan tanah
+//   garis      menimpa JALAN di jalan.js untuk konsep ini saja, misalnya { gelombang: [[2, .03]] } supaya jalannya lebih datar
+//   genang     panggung keliling: genangan di tanah basah, [x, z, setengah panjang, setengah lebar]
+//   utama, tata   panggung keliling: benda utamanya ('api' = api unggun, atau id di public/benda), dan benda dari resep yang diletakkan satu per satu, [resep, x, z, putar (derajat), tinggi]
 export const KONSEP = {
   padang: {
     nama: 'Padang Semi',
@@ -56,5 +61,18 @@ export const KONSEP = {
     tanam: [['rumput', 120, -2.7, -8, .3, .6], ['rumput', 22, 3.9, 7, .4, .7], ['jamur', 16, -2.9, -8, .35, .9], ['jamur', 4, 4.2, 7, .4, .7], ['bunga', 14, -2.9, -7, .45, .8], ['semak', 7, -4.2, -9, .8, 1.4], ['pohon', 7, -9, -22, 4, 6], ['pohon', 16, -24, -62, 5, 9]],
     bibir: ['juntai', 76, .5, .85], benda: [['lentera', 23, -3.5, -20, ['#6a3fa8', '#ffe9bf', '#ffb12e'], [1, 1.25, .6, '#ffb155', 34, 15]]],
     air: ['#6fb9e6', '#1d3f8a', 2.2, .8], udara: ['#ffe27a', .35, -.03, 3], debu: '#a99bc4', bongkah: ['#5a4668', '#8a7288'], jejak: '#7d6f94',
+  },
+  kampung: {
+    nama: 'Kampung Hujan',
+    langit: ['#0a0c30', '#1c2562', '#4c4a96', '#7f8fe0'], awan: ['#8d94d0', '#252a66', 1],
+    cahaya: ['#a9c4ff', 1.5], teduh: ['#5a6fd8', 1.05], pantul: '#4a4060', dari: [-.5, .62, .55], matahari: [-.26, .15, -1],
+    kabut: ['#343d82', '#6b76c8', 14, 74], angin: .35,
+    tanah: ['#4d7a6a', '#2f5462', '#79a98a'], jalan: ['#7a7094', '#524970', '#9d92ac'], tebing: ['#5f5480', '#7d6f9c', '#383159'], batu: ['#8a8bb0', '#4a4875', '#5f9a7a'],
+    punggung: ['atap', ['#453f80', '#2c2b66'], ['#4b4a92', '#363a78'], ['#5455a4', '#40488c']],
+    lantai: 'ubin', garis: { gelombang: [[3.2, .031], [1.1, .1], [.12, .37]] }, genang: [[-.6, 1.9, 1.05, .7], [2.3, 1.7, .7, .45], [-2.5, .6, .5, .9], [.5, -2.3, 1.1, .5]],
+    tanam: [['rumput', 60, -2.8, -8, .3, .55], ['rumput', 18, 3.9, 7, .35, .6], ['semak', 5, -4.4, -8, .7, 1.1], ['rumah', 3, -10, -13, 4.8, 5.8], ['rumahB', 3, -15, -18, 5, 6.2], ['rumahC', 4, -22, -28, 5.4, 6.8], ['rumah', 4, -34, -44, 6, 8], ['pohon', 3, -9, -20, 4, 5.4], ['pohon', 8, -24, -60, 5, 8]],
+    bibir: ['juntai', 60, .45, .75], benda: [['lentera', 23, -3.5, -20, ['#b0384a', '#ffe9bf', '#ffb12e'], [1, 1.35, .75, '#ffa94a', 40, 15]]],
+    utama: 'lentera', tata: [['bangku', 2.0, -.9, 20, .52], ['bangkuMerah', 2.5, .1, -15, .52], ['peti', -1.9, -1.5, 24, .62], ['peti', -2.7, -.6, -12, .56]],
+    air: ['#6fb9e6', '#1d3f8a', 2.2, .9], udara: ['#cfe0ff', 1.6, 9, 1.3], debu: '#a99bc4', bongkah: ['#5a4668', '#8a7288'], jejak: '#7d6f94',
   },
 };

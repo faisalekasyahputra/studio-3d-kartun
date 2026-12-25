@@ -10,5 +10,5 @@ const ke = resolve(folder), id = nama.toLowerCase().replace(/[^a-z0-9]+/g, '-').
 if (existsSync(ke) && readdirSync(ke).length) { console.log(`${ke} sudah berisi. Pilih folder lain.`); process.exit(1); }
 cpSync(T, ke, { recursive: true, filter: f => !['node_modules', 'dist', 'potret', '__pycache__'].includes(basename(f)) });
 const ganti = (f, a, b) => { const p = join(ke, f), t = readFileSync(p, 'utf8'); if (!t.includes(a)) throw Error(`${f}: tidak menemukan ${a}`); writeFileSync(p, t.replaceAll(a, () => b)); }, aman = nama.replace(/[<>&]/g, '');
-ganti('index.html', '<title>Panggung Saya</title>', `<title>${aman}</title>`); ganti('package.json', '"panggung-saya"', `"${id}"`); ganti('package-lock.json', '"panggung-saya"', `"${id}"`); ganti('KARTU-GAYA.md', 'Panggung Saya', aman);
+for (const f of ['index.html', 'keliling.html']) ganti(f, '<title>Panggung Saya</title>', `<title>${aman}</title>`); ganti('package.json', '"panggung-saya"', `"${id}"`); ganti('package-lock.json', '"panggung-saya"', `"${id}"`); ganti('KARTU-GAYA.md', 'Panggung Saya', aman);
 console.log(`Jadi: ${ke.replaceAll('\\', '/')}\n\nLanjutkan di folder itu:\n  npm install\n  npm run dev        lalu buka alamat yang dicetaknya\n\nSebelum membuat apa pun, isi KARTU-GAYA.md.`);

@@ -9,6 +9,9 @@ from bpy_extras.mesh_utils import mesh_linked_uv_islands
 import tempfile
 KERJA = opsi('--kerja', os.path.join(tempfile.gettempdir(), 'panggang-kendaraan')); os.makedirs(KERJA, exist_ok=True)   # hasil antara: ratusan MB, jangan di folder proyek
 NETRAL = .8;   # ATLAS, KELUARGA, dan simetri() ditentukan bangun.py
+# JANGKAU (m, boleh ditulis di berkas modelnya) = sejauh mana permukaan versi rapat boleh menonjol di luar versi ringan. Sinar panggang mulai dari situ lalu menembak ke dalam; yang lebih menonjol tidak tertangkap, dan pada lembaran tipis sinarnya tembus ke sisi belakang
+def rupa(o, peta=None):   # {titik-titik muka: (jenis, warna)}: bentuk yang sama dengan bahan berbeda bukan kembaran
+    J, W = o.data.attributes['jenis'].data, o.data.attributes['warna'].data; return {frozenset(peta[v] if peta else v for v in p.vertices): (round(J[p.index].value), *(round(c, 2) for c in W[p.loop_start].color)) for p in o.data.polygons}
 def kembaran(L, M):   # {benda: (sumber, peta titik)}
     K = {}; S = []
     for o in L:
@@ -19,7 +22,8 @@ def kembaran(L, M):   # {benda: (sumber, peta titik)}
                 if ((m @ cs) - c).length > 3e-4: continue
                 if kd is None: kd = KDTree(len(V)); [kd.insert(v, i) for i, v in enumerate(V)]; kd.balance()
                 P = [kd.find(m @ v) for v in Vs]
-                if max(p[2] for p in P) < 4e-4 and len({p[1] for p in P}) == len(V): K[o] = (s, {p[1]: i for i, p in enumerate(P)}); break
+                peta = {p[1]: i for i, p in enumerate(P)}
+                if max(p[2] for p in P) < 4e-4 and len(peta) == len(V) and rupa(o, peta) == rupa(s): K[o] = (s, peta); break
             if o in K: break
         if o not in K: S.append((o, c, V))
     return K, [s[0] for s in S]
@@ -103,7 +107,7 @@ def panggang():
                 q = b[0]; ti = q.node_tree.nodes['sasaran']; ti.image = img; q.node_tree.nodes.active = ti; H.hide_render = Lp.hide_render = False; konteks = nama == 'suku'; RAPAT['bodi'].hide_render = not (g == 'bodi' or konteks)
                 if konteks and not RAPAT['bodi'].data.materials: RAPAT['bodi'].data.materials.append(m)
                 bpy.ops.object.select_all(action='DESELECT'); H.select_set(True); Lp.select_set(True); bpy.context.view_layer.objects.active = Lp; SC.cycles.samples = max(1, round({'warna': 14, 'orm': 24, 'normal': 14}[pas] * smp))
-                ex = .020 if g == 'bodi' or nama == 'roda' else .014; bpy.ops.object.bake(type='NORMAL' if pas == 'normal' else 'EMIT', use_selected_to_active=True, cage_extrusion=ex, max_ray_distance=0, margin=0, use_clear=False); H.hide_render = Lp.hide_render = True; RAPAT['bodi'].hide_render = True
+                ex = globals().get('JANGKAU', .020 if g == 'bodi' or nama == 'roda' else .014); bpy.ops.object.bake(type='NORMAL' if pas == 'normal' else 'EMIT', use_selected_to_active=True, cage_extrusion=ex, max_ray_distance=0, margin=0, use_clear=False); H.hide_render = Lp.hide_render = True; RAPAT['bodi'].hide_render = True
             a = np.empty(n * n * 4, np.float32); img.pixels.foreach_get(a); a = a.reshape(n, n, 4)[..., :3]; np.save(os.path.join(W, f'{nama}-{pas}.npy'), a.astype(np.float16)); bpy.data.images.remove(img); jam(f'panggang {nama} {pas}')
     simpanGeometri(RINGAN, W); jam('geometri')
 

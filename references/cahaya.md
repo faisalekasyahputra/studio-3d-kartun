@@ -13,6 +13,8 @@ Semua cahaya ada di `src/cahaya.js`. Benda dari kode, benda dari Blender, dan to
 
 Tidak ada bloom selayar, vignette, atau butiran film. Bila gambarnya baru bagus sesudah diberi efek layar, cahayanya yang belum benar.
 
+**Arah depannya tetap: kamera di +z, melihat ke -z.** Cahaya datang dari sana, piringan matahari di seberangnya. Di panggung berjalan itu selalu benar. Di panggung keliling, foto utama diambil dari sekitar 0 derajat; dari belakang benda memang lebih teduh.
+
 ## Dua nada
 
 `film()` mengganti peralihan terang ke gelap yang biasa dengan yang sempit dan sedikit hangat di tengahnya, seperti kulit yang disorot:
@@ -29,12 +31,14 @@ Tepi menyala: `pow(1 - n·v, 3)`, hanya di sisi yang menghadap piringan matahari
 
 | Benda | Pakai |
 |---|---|
-| Dari kode: tanah, batu, tanaman, serpihan, benda sederhana | `film({ ... })` |
+| Tanah dan batu | `bahanTanah(K, ...)` dan `bahanBatu(K)` di `src/tanah.js` |
+| Dari kode: tanaman, serpihan, benda sederhana | `film({ ... })` |
+| Bentuk three.js biasa (`BoxGeometry` dan sejenisnya) | `film({ color: '#b9713a', vertexColors: false })`. Tanpa `vertexColors: false` ia hitam, karena `film` membaca warna dari titiknya |
 | Dari Blender | `buatBenda`, `buatKendaraan` di `src/model.js`; sudah memanggil `sinema()` |
 | Bahan three.js mana pun, termasuk GLB dari tempat lain | `sinema(bahan)`: tambah tepi menyala dan kabut |
 | Asap, api, percikan, langit | `ShaderMaterial` sendiri; sertakan potongan `UDARA` lalu akhiri dengan `udara(warna, titikDunia)` |
 
-**Permukaan baru** tidak perlu gambar. Tulis coraknya sebagai GLSL yang mengubah `diffuseColor.rgb`; `vO` = titik di dunia, `vNO` = arah permukaannya, `hT` = tinggi relief dalam meter:
+**Permukaan baru** tidak perlu gambar. Tulis coraknya sebagai GLSL yang mengubah `diffuseColor.rgb`; `vO` = titik di dunia, `vNO` = arah permukaannya, `hT` = tinggi relief dalam meter. Contohnya lantai batu:
 
 ```js
 const paving = film({ kunci: 'paving', relief: 1, gores: .04, vertexColors: false, warna: `
@@ -43,6 +47,7 @@ const paving = film({ kunci: 'paving', relief: 1, gores: .04, vertexColors: fals
   diffuseColor.rgb = mix(vec3(.05, .05, .09), mix(vec3(.23, .22, .33), vec3(.42, .37, .48), acak), batu); hT = batu * (.05 + .02 * acak);` });
 ```
 
+- Untuk tanah yang diinjak, coraknya ditulis di `bahanTanah` (`src/tanah.js`) supaya kedua panggung memakainya. Paving sudah ada: isi `lantai: 'ubin'` di konsep. Corak lain mengikuti pola yang sama.
 - Pakai posisi dunia, bukan UV. Untuk permukaan yang menghadap ke mana-mana: `tiga(tekstur, vO * skala, vNO)`, tekstur dari tiga arah yang tidak melar di tebing.
 - `tDerau` berisi empat derau: R lembut besar, G lembut sedang, B gumpalan bulat, A halus. Campur dua ukuran yang arahnya diputar supaya ulangannya tidak terlihat.
 - Beri tiga warna per permukaan: utama, gelap, terang.
@@ -66,21 +71,22 @@ Semua angka di satu baris `src/konsep.js`. Kerjakan berurutan, potret sesudah ti
 | Salju pagi | `#ffe4cc` 3.35 | `#b2ccff` 1.4 | 26, 120 | sedang (.42) |
 | Senja | `#ffc084` 3.5 | `#b48cf0` 1.05 | 34, 150 | rendah (.38) |
 | Malam | `#a9c4ff` 1.55 | `#4a5fd0` .95 | 20, 105 | tinggi (.62) |
+| Malam hujan | `#a9c4ff` 1.5 | `#5a6fd8` 1.05 | 14, 74 | tinggi (.62) |
 | Mendung | `#dfe6f5` 1.8 | `#c3d0e8` 1.7 | 18, 90 | tinggi (.7) |
 | Bawah laut | `#bfeaff` 2.2 | `#2f8fc0` 1.3 | 8, 45 | hampir tegak (.9) |
 
-Dua baris terakhir titik awal yang belum dicoba sejauh empat yang pertama.
+Dua baris terakhir hanya titik awal: belum dicoba sejauh lima yang pertama.
 
 **Malam** tidak dibuat dengan menggelapkan semuanya. Bulannya cukup terang untuk menunjukkan bentuk, langitnya gelap di puncak dan kebiruan di kaki langit, lalu satu sumber hangat menjadi pusat perhatian. Bintang muncul sendiri di langit yang gelap.
 
 ## Lampu di dalam adegan
 
-- `PointLight` di kolom `benda` konsep: `[x, y, z, warna, kuat, jangkauan]`. Patokan lentera: `'#ffb155', 34, 15`. Letakkan **setengah meter di depan** bendanya ke arah kamera; tepat di dalamnya, yang terang hanya sisi yang tidak terlihat.
-- Api atau bohlamnya sendiri memakai jenis `NYALA` di Blender. Muka ini tidak terkena cahaya dan bayangan, warnanya dipancarkan apa adanya.
-- Pendar: satu gambar bundar yang menempel ke kamera (`Sprite`, menambah cahaya). `src/main.js` membuatnya untuk setiap benda yang menyala.
+- `PointLight` di kolom `benda` konsep: `[x, y, z, warna, kuat, jangkauan]`. Patokan lentera: `'#ffb155', 34, 15`. Letakkan **di depan** bendanya ke arah kamera, .6 m untuk lentera sampai 1,3 m untuk benda selebar gerobak. Tepat di dalamnya, yang terang hanya sisi yang tidak terlihat.
+- Benda yang dipasang sendiri: `pasangNyala(benda, [x, y, z, warna, kuat, jangkauan])` di `src/butir.js` menempelkan lampu dan pendarnya sekaligus. Pendar saja: `buatPendar(warna, ukuran)`, satu gambar bundar yang menempel ke kamera.
+- Api atau bohlamnya sendiri memakai jenis `NYALA` di Blender. Muka ini tidak terkena cahaya dan bayangan.
 - Kaca di depan lampu: buram paling banyak .15 dan `depthWrite: false`, kalau tidak pendarnya tertutup.
 - **Redupkan ke 0, jangan `visible = false`.** Menyembunyikan lampu mengubah jumlah lampu, dan semua shader disusun ulang: layar tersendat setengah detik.
-- Sekitar empat lampu titik sekaligus, tanpa bayangan. Bayangan hanya dari matahari.
+- Sekitar empat lampu titik sekaligus. Bayangannya mahal (enam gambar tiap lampu), jadi di panggung keliling digambar sekali saja, dan bendanya sendiri tidak ikut supaya tidak menggelapkan sekelilingnya. Di panggung berjalan bayangan hanya dari matahari.
 
 ## Bayangan
 
@@ -88,6 +94,18 @@ Satu peta 2048 (HP 1024) yang hanya menutup sekitar 52 x 36 m di sekeliling bend
 
 - Garis putus-putus di permukaan: naikkan `normalBias` (.045). Benda tampak melayang: turunkan.
 - Tanah tidak ikut membuat bayangan, hanya menerima. Tanah yang membayangi dirinya sendiri bergaris di bibir tebing.
+- **Bayangan sentuh**: noda gelap yang lembut di kaki setiap benda. Tanpa ini, benda yang diterangi lampu titik tampak melayang. `buatSentuh(adegan, lapang.H, [[x, z, putar, setengah panjang, setengah lebar], ...])`, sedikit lebih lebar dari kakinya. `keliling.js` memasangnya sendiri untuk benda utama dan isi kolom `tata`.
+
+## Tanah basah
+
+Basah terbaca dari tiga hal: tanahnya menggelap, genangannya memantul tajam, dan cahaya lampu memanjang ke arah mata. Ketiganya ada di `src/basah.js`. Di panggung keliling cukup mengisi `genang: [[x, z, setengah panjang, setengah lebar], ...]` di konsep. Di tempat lain:
+
+```js
+const lapang = buatLapang(adegan, K, { ...tanahBasah(K) }), cermin = buatCermin(adegan, K, { jari: lapang.jari });
+cermin.perbarui([lampu]);   // tiap bingkai; empat PointLight pertama mendapat garis cahaya di tanah
+```
+
+Hanya untuk tanah rata, karena cerminnya satu bidang. Ia menggambar seluruh adegan sekali lagi, jadi pasang hanya bila tanahnya memang basah. Hujan (`udara` yang turun lebih dari 3 m per detik) memberi riak di genangan dengan sendirinya. Sisakan tanah kering atau lembap di antara genangan; bila semuanya tergenang ia terbaca sebagai danau.
 
 ## Tambahan bila konsepnya meminta
 
@@ -101,6 +119,8 @@ Belum ada di templat:
 | Gejala | Obat |
 |---|---|
 | Benda gelap walau mataharinya kuat | `dari` menunjuk ke belakang. Komponen z-nya harus positif |
+| Benda hitam legam | Bentuk three.js biasa tanpa warna titik. Beri `vertexColors: false` |
+| Benda melayang | Belum ada bayangan sentuh |
 | Api menjadi putih pucat | Terlalu terang untuk pemetaan nada. Kuat warnanya paling banyak 1,2, jenuhnya yang dinaikkan |
 | Debu dan asap terlalu gelap | Isi teduhnya kurang; asap menembuskan cahaya, jadi teduhnya lebih terang daripada benda padat |
 | Benda GLB tidak ikut berkabut | Belum dilewatkan `sinema()` |

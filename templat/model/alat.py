@@ -4,7 +4,7 @@ import bpy, bmesh, math, os, random
 from mathutils import Vector, Matrix, noise
 DIR = os.path.dirname(os.path.abspath(__file__)); PI = math.pi
 hexc = lambda h: tuple(int(h[i:i+2], 16) / 255 for i in (1, 3, 5))
-CAT, LOGAM, KAYU, KAIN, POLOS, KARET, KROM, KACA, NYALA, BULU, KULIT, KAYUZ, BARA = range(13)   # jenis bahan; KAYUZ = serat kayu searah z, BARA = nozel jet yang menyala menurut gas
+CAT, LOGAM, KAYU, KAIN, POLOS, KARET, KROM, KACA, NYALA, BULU, KULIT, KAYUZ, BARA, KAYUY = range(14)   # jenis bahan; serat kayu KAYU searah x, KAYUY tegak, KAYUZ searah z; BARA = nozel jet yang menyala menurut gas
 G = lambda x, y, z: Vector((x, -z, y))
 BAGIAN = {False: {}, True: {}}; AKTIF = ['bodi']; HD = [False]
 hd = lambda: HD[0]
@@ -60,8 +60,8 @@ def muka(pts, x0, x1, col, jenis=CAT, bevel=.03, ubah=None, **k):   # bentuk tam
 putarM = lambda x, y, z, rz=0, rx=0, ry=0: Matrix.Translation((x, y, z)) @ Matrix.Rotation(ry, 4, 'Y') @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Rotation(rx, 4, 'X')
 def kotak(w, h, d, x, y, z, col, jenis=CAT, bevel=.02, rz=0, rx=0, ry=0, **k):
     m = putarM(x, y, z, rz, rx, ry); return loft([[tuple(m @ Vector((a * w / 2, j * h / 2, b * d / 2))) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for j in (-1, 1)], col, jenis, bevel=bevel, **k)
-def bantal(w, h, d, x, y, z, col, jenis=CAT, r=.08, t=.04, rz=0, rx=0, ry=0, n=2, seg=2, kubah=0, **k):   # kotak gembung: denah w x d bersudut r, tepi atas-bawah membulat t
-    if not hd() and (max(w, h, d) < .20 or min(w, h, d) < .20): n = seg = 1
+def bantal(w, h, d, x, y, z, col, jenis=CAT, r=.08, t=.04, rz=0, rx=0, ry=0, n=None, seg=None, kubah=0, **k):   # kotak gembung: denah w x d bersudut r, tepi atas-bawah membulat t. n = titik tiap sudut di versi ringan: bagian kecil atau tipis dapat 1, yang lain 2; papan tipis bersudut besar beri n=5 supaya siluetnya tidak patah
+    kecil = 1 if not hd() and (max(w, h, d) < .20 or min(w, h, d) < .20) else 2; n, seg = n or kecil, seg or kecil
     m = putarM(x, y, z, rz, rx, ry); seg = kali(seg); P = [(t * (1 - math.sin(i / seg * PI / 2)), -h / 2 + t * (1 - math.cos(i / seg * PI / 2))) for i in range(seg + 1)]; P += [(e, -b) for e, b in reversed(P)]
     if kubah: P += [(min(w, d) * .2, h / 2 + kubah * .7), (min(w, d) * .36, h / 2 + kubah)]
     R = []
@@ -109,7 +109,7 @@ def las(pts, r=.009, col='#6d6862', belok=0):   # manik las: deretan tumpukan lo
     loft(R, col, LOGAM)
 
 FONT = os.path.join(DIR, 'huruf.ttf'); FONT = bpy.data.fonts.load(FONT) if os.path.exists(FONT) else None   # taruh huruf tebal pilihan sendiri di model/huruf.ttf; tanpa itu dipakai huruf bawaan Blender
-def teks(s, tinggi, m, col, jenis=CAT, tebal=.012, akhir=''):   # huruf timbul; m = matriks yang membawa bidang (x kanan, y atas, z keluar) ke ruang three.js
+def teks(s, tinggi, m, col, jenis=POLOS, tebal=.012, akhir=''):   # huruf timbul; m = matriks yang membawa bidang (x kanan, y atas, z keluar) ke ruang three.js. Jangan CAT: di halaman ia ikut berwarna sama dengan papannya
     if not hd(): return   # versi ringan mendapat huruf dari tekstur panggang
     cu = bpy.data.curves.new('t', 'FONT'); cu.body = s; cu.size = tinggi * 1.45; cu.align_x = cu.align_y = 'CENTER'; cu.extrude = tebal; cu.resolution_u = 8 if hd() else 2
     if FONT: cu.font = FONT

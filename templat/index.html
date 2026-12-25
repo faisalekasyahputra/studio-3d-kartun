@@ -5,25 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14121c">
 <title>Panggung Saya</title>
-<style>
-  :root { --tinta: #14121c; --krem: #fff6e2; --kuning: #ffc52e; --merah: #ff4b3e; --hijau: #45c93b; --biru: #2f7df6; --aman-b: max(14px, env(safe-area-inset-bottom, 0px)); --aman-s: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); font: 800 15px/1.2 system-ui, sans-serif; color: var(--tinta); }
-  body { margin: 0; height: 100dvh; overflow: hidden; background: #8fd6ff; user-select: none; -webkit-user-select: none; }
-  #layar { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
-  #konsep { position: fixed; top: max(12px, env(safe-area-inset-top, 0px)); left: var(--aman-s); display: flex; gap: 10px; }
-  #konsep a { display: flex; align-items: center; gap: 9px; min-height: 44px; box-sizing: border-box; padding: 4px 14px 4px 5px; color: inherit; text-decoration: none; background: var(--krem); }
-  #konsep a::before { content: ""; width: 34px; aspect-ratio: 1; border-radius: 9px; background: var(--w); box-shadow: inset 0 0 0 2px var(--tinta); }
-  #konsep [aria-current] { background: var(--kuning); translate: 0 3px; box-shadow: 0 2px 0 var(--tinta); }
-  #konsep a, button { border: 4px solid var(--tinta); border-radius: 14px; box-shadow: 0 5px 0 var(--tinta); transition: translate .12s ease-out, box-shadow .12s ease-out, filter .12s; }
-  button { font: inherit; color: #fff; cursor: pointer; position: fixed; bottom: var(--aman-b); width: clamp(72px, 16vmin, 112px); aspect-ratio: 3/4; touch-action: none; display: grid; place-items: center; }
-  button svg { width: 58%; } #rem { left: var(--aman-s); background: var(--merah); } #gas { right: var(--aman-s); background: var(--hijau); } #jet { right: calc(var(--aman-s) + clamp(72px, 16vmin, 112px) + 14px); background: var(--kuning); color: var(--tinta); }
-  a:hover, button:hover { filter: brightness(1.08); } #konsep a:active, button:active, [data-injak] { translate: 0 5px; box-shadow: 0 0 0 var(--tinta); } a:focus-visible, button:focus-visible { outline: 4px solid var(--biru); outline-offset: 3px; }
-  @media (hover: hover) and (pointer: fine) { button { width: 68px; } #jet { right: calc(var(--aman-s) + 82px); } }
-  @media (max-width: 560px) { #konsep a { font-size: 0; gap: 0; padding: 4px; } #konsep [aria-current] { font-size: 15px; gap: 8px; padding-right: 12px; } }
-</style>
+<link rel="stylesheet" href="/src/panggung.css">
 </head>
 <body>
 <canvas id="layar" role="img" aria-label="Kendaraan kartun di jalan berbukit; seret untuk mengitarinya"></canvas>
-<nav id="konsep" aria-label="Pilih konsep"></nav>
+<header><nav id="konsep" aria-label="Pilih konsep"></nav><a id="lain" href="keliling.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="3.4" fill="currentColor" stroke="none"/><path d="M6.6 8C3.9 9 2.3 10.4 2.3 12c0 2.7 4.3 4.8 9.7 4.8s9.7-2.1 9.7-4.8c0-1.6-1.6-3-4.3-4"/><path d="m10 14 2.8 2.8L10 19.6"/></svg><span>Keliling</span></a></header>
 <button id="rem" type="button" aria-label="Rem dan mundur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
 <button id="jet" type="button" aria-label="Semburan jet"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 1c1 4-4 6-5 10-.6-1.400-.4-2.600-.4-2.600C4.600 11 4 13.500 4 15.500a8 8 0 0 0 16 0C20 9.500 15 7 13 1zm-1 19.500a3.500 3.500 0 0 1-3.500-3.500c0-2.300 2-3 3-5.500 2 1.700 4 3.200 4 5.500a3.500 3.500 0 0 1-3.500 3.500z"/></svg></button>
 <button id="gas" type="button" aria-label="Gas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
