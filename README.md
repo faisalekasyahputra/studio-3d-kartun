@@ -20,13 +20,13 @@ Benda dibentuk dan dipanggang di Blender, lalu hidup di web bersama alam, cahaya
 
 Hanya untuk tokoh dan gambar konsep: akun [Meshy](https://www.meshy.ai/) (berbayar) dan pembuat gambar AI yang menerima gambar acuan.
 
-**2. Salin ini ke agen AI-mu** (Claude Code, atau agen lain yang mengenal `SKILL.md`):
+**2. Salin ini ke agen AI-mu** (Claude Code, Codex, atau agen lain yang mengenal `SKILL.md`):
 
 ```text
-Pasang skill dari https://github.com/faisalekasyahputra/studio-3d-kartun ke folder skill agent-mu (Claude Code: ~/.claude/skills/studio-3d-kartun). Jangan menimpa folder yang sudah ada. Sesudah itu jalankan "node alat/cek.mjs" di folder skill itu, lalu beri tahu aku alat apa yang belum ada beserta tautan unduhnya. Jangan memasang alat apa pun tanpa izinku.
+Pasang skill dari https://github.com/faisalekasyahputra/studio-3d-kartun ke folder skill agent-mu (Claude Code: ~/.claude/skills/studio-3d-kartun, Codex: ~/.codex/skills/studio-3d-kartun). Jangan menimpa folder yang sudah ada. Sesudah itu jalankan "node alat/cek.mjs" di folder skill itu, lalu beri tahu aku alat apa yang belum ada beserta tautan unduhnya. Jangan memasang alat apa pun tanpa izinku.
 ```
 
-Atau pasang sendiri:
+Atau pasang sendiri (untuk Codex, ganti `.claude` dengan `.codex`):
 
 ```bash
 git clone https://github.com/faisalekasyahputra/studio-3d-kartun "$HOME/.claude/skills/studio-3d-kartun"
