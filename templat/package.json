@@ -1,0 +1,22 @@
+{
+  "name": "panggung-saya",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node test/fisika.test.mjs && node test/suara.test.mjs"
+  },
+  "dependencies": {
+    "planck": "~1.4.2",
+    "three": "~0.188.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "meshoptimizer": "^1.3.0",
+    "vite": "^8.4.6"
+  }
+}

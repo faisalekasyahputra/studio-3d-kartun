@@ -1,0 +1,60 @@
+// SATU BARIS = SATU KONSEP. Gayanya (nada cat, tepi menyala, kabut, gerak daun, asap, air) ada di modul lain dan sama untuk semua konsep.
+// Yang berubah dari satu konsep ke konsep lain hanya data di sini. Itulah yang membuat dunia baru tetap terasa buatan studio yang sama.
+//   langit     [puncak, tengah, kaki langit, sekitar matahari]
+//   awan       [sisi terang, sisi teduh, banyaknya 0..1]
+//   cahaya     [warna, kuat] matahari | teduh = [warna langit yang mengisi bayangan, kuat] | pantul = warna tanah yang memantul ke bagian bawah benda
+//   dari       arah datangnya cahaya | matahari = arah piringan yang terlihat. Keduanya sengaja dipisah: cahaya datang dari samping depan supaya benda terbaca, piringannya di belakang supaya tepi menyala
+//   kabut      [warna jauh, warna ke arah matahari, mulai (m), tebal (m)]
+//   tanah, jalan, tebing = [utama, gelap, terang] | batu = [terang, gelap, penutup atas: lumut, salju, pasir]
+//   punggung   bentuk pegunungan: kubah | runcing | meja, lalu tiga lapis [atas, bawah] dari dekat ke jauh
+//   tanam      [resep di tanaman.js, jumlah per 64 m, z dekat, z jauh, tinggi terkecil, tinggi terbesar]. z negatif = di belakang jalan, positif = di depan kamera
+//   bibir      juntaian di tepi tebing depan: [resep, jumlah per 64 m, panjang terkecil, terbesar]
+//   air        [dangkal, dalam, keruh (makin besar makin cepat pekat), seringnya 0..1]
+//   benda      model dari model/benda/ di sepanjang jalan: [id, tiap berapa meter, z, putar (derajat), cat [utama, kedua, aksen] atau null untuk warna aslinya, nyala [x, y, z, warna, kuat, jangkauan] bila ia sumber cahaya]
+//   udara      butiran melayang: [warna, banyaknya, laju turun m/dtk, terang (di atas 1 = menyala sendiri)] | debu = warna debu ban | bongkah = warna gumpalan yang terlempar ban | jejak = warna yang menggelapkan tanah di bekas ban
+export const KONSEP = {
+  padang: {
+    nama: 'Padang Semi',
+    langit: ['#2176d2', '#74bdf0', '#ffe7c6', '#ffd68c'], awan: ['#fffaf1', '#b2c9ee', .75],
+    cahaya: ['#ffe2b2', 3.2], teduh: ['#b4d0ff', 1.15], pantul: '#a3944e', dari: [.55, .62, .5], matahari: [.42, .2, -1],
+    kabut: ['#c6e0f5', '#ffe7bb', 42, 175], angin: .75,
+    tanah: ['#8bcb3c', '#4b9d35', '#c9de5a'], jalan: ['#dd9155', '#b06238', '#f3b880'], tebing: ['#a65f39', '#cb8250', '#63322a'], batu: ['#c4bcb0', '#7b748c', '#8cbf48'],
+    punggung: ['kubah', ['#93d44b', '#3b9850'], ['#86ca78', '#4da177'], ['#9ad2b4', '#70b7a6']],
+    tanam: [['rumput', 150, -2.7, -8, .3, .62], ['rumput', 26, 3.9, 7, .4, .7], ['bunga', 34, -2.8, -7, .5, .9], ['bungaJingga', 20, -3, -8, .5, .85], ['semak', 7, -4.2, -9, .8, 1.4], ['semak', 3, 4.6, 8, .7, 1], ['pohon', 6, -9, -22, 3.8, 5.6], ['pohonMekar', 4, -10, -30, 3.8, 5.8], ['pohon', 14, -24, -62, 4.5, 8], ['pohonMekar', 5, -30, -60, 5, 8]],
+    bibir: ['juntai', 76, .5, .85], benda: [['lentera', 46, -3.5, -20]],
+    air: ['#8fe3e6', '#1f8fa6', 2.6, .9], udara: ['#fff2b0', .5, .12], debu: '#dba878', bongkah: ['#8a4c28', '#b06a3e'], jejak: '#a8765c',
+  },
+  salju: {
+    nama: 'Lembah Salju',
+    langit: ['#3f7fd0', '#a9cdf2', '#ffe3dd', '#ffd3b8'], awan: ['#fff6f3', '#b4c4ea', .9],
+    cahaya: ['#ffe4cc', 3.35], teduh: ['#b2ccff', 1.4], pantul: '#c9d4f2', dari: [.68, .42, .5], matahari: [-.36, .13, -1],
+    kabut: ['#dbe6fa', '#ffe0d2', 26, 120], angin: .45,
+    tanah: ['#f7faff', '#c3d5f4', '#ffffff'], jalan: ['#c9d3ea', '#94a6cb', '#e9effb'], tebing: ['#6d7a9e', '#8d9bc0', '#454f74'], batu: ['#9aa6c4', '#5b6588', '#f8fbff'],
+    punggung: ['runcing', ['#e6eefd', '#8fa6d2'], ['#dfe8fa', '#a4b7de'], ['#e9eefb', '#bccaea']],
+    tanam: [['gundukan', 16, -2.9, -9, .3, .7], ['gundukan', 6, 4, 8, .4, .8], ['rumputBeku', 30, -2.8, -8, .35, .6], ['semakSalju', 6, -4.4, -9, .8, 1.3], ['cemara', 7, -8, -20, 3.6, 6], ['cemara', 20, -22, -62, 5, 9], ['ranting', 3, -7, -16, 2.6, 3.8]],
+    bibir: ['juntaiSalju', 70, .8, 1.15], benda: [['lentera', 46, -3.5, -20, ['#c8372f', '#fff2dc', '#ffb52e']]],
+    air: ['#bfe9f5', '#4c8fc4', 1.8, .7], udara: ['#ffffff', 1, .9], debu: '#eef3ff', bongkah: ['#ffffff', '#cddcf6'], jejak: '#8fa3cf',
+  },
+  gurun: {
+    nama: 'Gurun Senja',
+    langit: ['#5a3a8c', '#e0617a', '#ffb765', '#ffd97a'], awan: ['#ffd3a0', '#a4588e', .55],
+    cahaya: ['#ffc084', 3.5], teduh: ['#b48cf0', 1.05], pantul: '#c05a3c', dari: [.74, .38, .42], matahari: [.3, .09, -1],
+    kabut: ['#f2a78a', '#ffc48e', 34, 150], angin: .6,
+    tanah: ['#f2ab68', '#d67f56', '#ffd497'], jalan: ['#f6bd7c', '#d38a55', '#ffd9a2'], tebing: ['#b8503c', '#dd7a4a', '#7a2f3c'], batu: ['#d98a63', '#8a4558', '#f3ad6a'],
+    punggung: ['meja', ['#d9694a', '#8f3f5e'], ['#d77a68', '#a0527e'], ['#e2987e', '#bb7196']],
+    tanam: [['rumputKering', 70, -2.7, -9, .3, .6], ['rumputKering', 14, 3.9, 7, .35, .6], ['agave', 12, -3.2, -9, .5, 1], ['agave', 4, 4.4, 8, .5, .9], ['kaktus', 6, -5, -16, 1.8, 3.6], ['kaktus', 9, -18, -55, 3, 5.4], ['bungaJingga', 9, -3, -7, .4, .7]],
+    bibir: ['juntaiKering', 34, .5, .8], benda: [['lentera', 46, -3.5, -20, ['#1f8a86', '#ffe2ae', '#ff5a3c']]],
+    air: ['#7fdcc6', '#1c7f86', 2.2, .45], udara: ['#ffcf7a', .7, .05], debu: '#f0a56a', bongkah: ['#c96a42', '#e8965c'], jejak: '#b9765e',
+  },
+  malam: {
+    nama: 'Hutan Malam',
+    langit: ['#050822', '#101d55', '#284089', '#8db2ff'], awan: ['#6f88cf', '#1b2558', .5],
+    cahaya: ['#a9c4ff', 1.55], teduh: ['#4a5fd0', .95], pantul: '#2b4560', dari: [.5, .62, .5], matahari: [-.3, .2, -1],
+    kabut: ['#22387c', '#6d92e0', 20, 105], angin: .4,
+    tanah: ['#4fa06a', '#2a6a66', '#86c98a'], jalan: ['#9a7f86', '#6a5a78', '#bda59c'], tebing: ['#5f5480', '#7d6f9c', '#383159'], batu: ['#8a8bb0', '#4a4875', '#5fae7a'],
+    punggung: ['kubah', ['#3a7a8c', '#1f3c70'], ['#36609c', '#24407e'], ['#3f64ac', '#2f4c92']],
+    tanam: [['rumput', 120, -2.7, -8, .3, .6], ['rumput', 22, 3.9, 7, .4, .7], ['jamur', 16, -2.9, -8, .35, .9], ['jamur', 4, 4.2, 7, .4, .7], ['bunga', 14, -2.9, -7, .45, .8], ['semak', 7, -4.2, -9, .8, 1.4], ['pohon', 7, -9, -22, 4, 6], ['pohon', 16, -24, -62, 5, 9]],
+    bibir: ['juntai', 76, .5, .85], benda: [['lentera', 23, -3.5, -20, ['#6a3fa8', '#ffe9bf', '#ffb12e'], [1, 1.25, .6, '#ffb155', 34, 15]]],
+    air: ['#6fb9e6', '#1d3f8a', 2.2, .8], udara: ['#ffe27a', .35, -.03, 3], debu: '#a99bc4', bongkah: ['#5a4668', '#8a7288'], jejak: '#7d6f94',
+  },
+};

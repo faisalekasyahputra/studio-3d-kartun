@@ -1,0 +1,6 @@
+node_modules/
+dist/
+potret/
+__pycache__/
+templat/model/sumber/kendaraan/
+templat/model/sumber/benda/
