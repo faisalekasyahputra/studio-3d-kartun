@@ -3,9 +3,9 @@ export const jepit = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const campur = (a, b, t) => a + (b - a) * t;
 export const landai = (a, b, x) => { const t = jepit((x - a) / (b - a)); return t * t * (3 - 2 * t); };   // smoothstep; a boleh lebih besar dari b
 
-// Pembangkit acak berbenih: benih sama = hasil sama, jadi dunia yang sama muncul lagi setiap kali
+// Pembangkit acak berbenih: benih sama = hasil sama, jadi dunia yang sama muncul lagi setiap kali. Benihnya angka atau teks, misalnya '5 pinus -8'
 export function acak(benih) {
-  let s = benih >>> 0;
+  let s = typeof benih === 'string' ? [...benih].reduce((h, c) => Math.imul(h ^ c.codePointAt(0), 16777619), 2166136261) : benih >>> 0;
   return () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 

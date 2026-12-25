@@ -1,10 +1,10 @@
 // Gaya cahaya untuk SEMUA benda, supaya apa pun yang dibuat tampak satu film: dua nada cat yang lembut, sapuan kuas tipis, tepi menyala ke arah matahari, dan udara hangat yang menebal menurut jarak.
 // F = angka bersama. Konsep hanya mengganti isinya lewat pasangCahaya(); bahan yang sudah jadi ikut berubah.
 import * as THREE from 'three';
-import { TEKSTUR } from './tekstur.js';
+import { TEKSTUR, buatRiak } from './tekstur.js';
 
 const warna = () => ({ value: new THREE.Color() }), arah = () => ({ value: new THREE.Vector3(0, 1, 0) });
-export const F = { fArah: arah(), fPiring: arah(), fSurya: warna(), fTeduh: warna(), fPantul: warna(), fKabut: warna(), fKabutM: warna(), fJarak: { value: new THREE.Vector2(40, 160) }, fWaktu: { value: 0 }, fAngin: { value: .7 }, fLewat: { value: new THREE.Vector3(1e6, 0, 0) }, ...Object.fromEntries(Object.entries(TEKSTUR).map(([k, value]) => [k, { value }])) };   // fLewat = x, z, laju benda yang lewat (menyibak rumput)
+export const F = { fArah: arah(), fPiring: arah(), fSurya: warna(), fTeduh: warna(), fPantul: warna(), fKabut: warna(), fKabutM: warna(), fJarak: { value: new THREE.Vector2(40, 160) }, fWaktu: { value: 0 }, fAngin: { value: .7 }, fLewat: { value: new THREE.Vector3(1e6, 0, 0) }, fRiak: { value: 0 }, tRiak: { value: null }, ...Object.fromEntries(Object.entries(TEKSTUR).map(([k, value]) => [k, { value }])) };   // fLewat = x, z, laju benda yang lewat (menyibak rumput)
 
 // Potongan shader yang dipakai semua modul: udara() memberi kabut pada warna c di titik dunia w
 export const UDARA = `
@@ -16,6 +16,12 @@ vec3 udara(vec3 c, vec3 w) {
 }`;
 const TIGA_ARAH = `
 vec3 tiga(sampler2D t, vec3 p, vec3 n) { vec3 b = pow(abs(n), vec3(5.)); b /= b.x + b.y + b.z; return texture2D(t, p.zy).rgb * b.x + texture2D(t, p.xz).rgb * b.y + texture2D(t, p.xy).rgb * b.z; }`;   // tekstur dari tiga arah memakai posisi dunia: tidak melar di tebing dan tidak perlu UV
+
+// Jaring cahaya di bawah air (kolom `riak` di konsep; tanpa kolom itu shadernya sama seperti sebelumnya). Yang diubah hanya sinar mataharinya, jadi tempat yang terbayang tetap teduh dan muka yang membelakangi matahari tidak ikut bergaris
+const RIAK = () => F.fRiak.value ? `
+uniform float fRiak; uniform sampler2D tRiak;
+float riak(vec3 w) { vec2 q = (w.xz - fArah.xz / max(fArah.y, .3) * w.y) * .27; float t = fWaktu * .026; return min(texture2D(tRiak, q + vec2(t, .6 * t)).r, texture2D(tRiak, mat2(.8, .6, -.6, .8) * q * 1.27 - vec2(.7 * t, -t)).r); }` : '';
+const SINAR = THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', '$&\n\t\tdirectLight.color *= mix(1., .68 + 2.3 * riak(vO), fRiak * smoothstep(40., 9., length(vViewPosition)));'), riakkan = f => F.fRiak.value ? f.replace('#include <lights_fragment_begin>', () => SINAR) : f;
 
 // Menambah potongan shader ke bahan apa pun tanpa menghapus potongan sebelumnya
 export function tambal(m, kunci, ubah) {
@@ -46,30 +52,35 @@ export function film({ kunci = '', warna = '', pars = '', gores = .075, tepi = .
         mm = mm * instanceMatrix;
       #endif
       vec3 a = mm[3].xyz; float f = a.x * .45 + a.z * .7, d = a.x - fLewat.x;                                       // tiap tanaman bergoyang dengan awalan beda
-      vec3 g = vec3(fAngin * (.4 + .6 * sin(fWaktu * 1.6 + f) + .28 * sin(fWaktu * 4.3 + f * 2.1 + position.y * 2.)), 0., .3 * fAngin * sin(fWaktu * 1.2 + f + position.x));
+      vec3 g = vec3(-fAngin * (.4 + .6 * sin(fWaktu * 1.6 + f) + .28 * sin(fWaktu * 4.3 + f * 2.1 + position.y * 2.)), 0., .3 * fAngin * sin(fWaktu * 1.2 + f + position.x));
       g.x += clamp(fLewat.z * .12, -1.5, 1.5) * exp(-d * d * .1 - (a.z - fLewat.y) * (a.z - fLewat.y) * .035);       // rebah saat ada yang lewat
       transformed += transpose(mat3(mm)) * g * lentur.x / length(mm[1].xyz); }`);
-    let t = sisip(s.fragmentShader, '#include <common>', `varying vec3 vO, vNO; uniform float uTepi, uTembus, uGores; ${goyang ? 'varying float vDaun;' : ''} float gG = 0., hT = 0.; vec3 gN = vec3(0.);${UDARA}${TIGA_ARAH}\n${pars}`);
+    let t = sisip(s.fragmentShader, '#include <common>', `varying vec3 vO, vNO; uniform float uTepi, uTembus, uGores; ${goyang ? 'varying float vDaun;' : ''} float gG = 0., hT = 0.; vec3 gN = vec3(0.);${UDARA}${RIAK()}${TIGA_ARAH}\n${pars}`);
     // dua nada yang lembut: sisi terang rata, peralihannya sempit dan hangat, sisi teduh diisi warna langit
     t = t.replace('#include <gradientmap_pars_fragment>', `vec3 getGradientIrradiance(vec3 n, vec3 l) { float t = dot(n, l) * .5 + .5 + gG * uGores, k = smoothstep(.36, .92, t); return k * mix(vec3(1.12, .9, .74), vec3(1.), smoothstep(.1, .75, k)); }`);
     t = sisip(t, '#include <color_fragment>', `gG = (texture2D(tGores, mat2(.82, .57, -.57, .82) * (abs(vNO.y) > max(abs(vNO.x), abs(vNO.z)) ? vO.xz : abs(vNO.x) > abs(vNO.z) ? vO.zy : vO.xy) * .3).r - .5) * 4.; { ${warna} } diffuseColor.rgb *= 1. + gG * uGores;`);
     if (relief) t = sisip(t, '#include <normal_fragment_maps>', `{ vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), r1 = cross(py, normal), r2 = cross(normal, px); float dt = dot(px, r1), hh = hT * float(${relief.toFixed(2)}); vec3 g = sign(dt) * (dFdx(hh) * r1 + dFdy(hh) * r2); normal = normalize(abs(dt) * normal - g); normal = normalize(normal - mat3(viewMatrix) * (gN - vNO * dot(gN, vNO))); }`);
-    s.fragmentShader = sisip(t, '#include <opaque_fragment>', TEPI);
+    s.fragmentShader = riakkan(sisip(t, '#include <opaque_fragment>', TEPI));
   });
 }
+// Bayangan lembut three.js mengambil 5 contoh yang diputar acak di tiap piksel, jadi tepinya berbintik. Di sini 5 contoh terluar dulu; hanya di tepi bayangan (hasilnya tidak bulat) ditambah 8 lagi. HP tetap memakai cara bawaan
+const CONTOH = 'shadow += textureLod(shadowMap, vec3(shadowCoord.xy + vogelDiskSample(i, 13, phi) * radius, shadowCoord.z), 0.);';
+const halus = t => t.replace(/shadow = \(\s*texture\( shadowMap[^;]*;/, `shadow = 0.; for (int i = 12; i > 7; i --) ${CONTOH}\n\t\t\t\tif (shadow > .01 && shadow < 4.99) { for (int i = 7; i >= 0; i --) ${CONTOH} shadow /= 13.; } else shadow *= .2;`);
+
 /** Bahan three.js biasa (hasil panggangan Blender, tokoh) ikut memakai cahaya tepi dan kabut yang sama. */
 export function sinema(m, { tepi = .3 } = {}) {
   if (m.userData.sinema) return m; m.userData.sinema = true;
   return tambal(m, 'sinema', s => {
     Object.assign(s.uniforms, F, { uTepi: { value: tepi }, uTembus: { value: 0 } });
     s.vertexShader = sisip(sisip(s.vertexShader, '#include <common>', 'varying vec3 vO, vNO;'), '#include <project_vertex>', TITIK_DUNIA);
-    s.fragmentShader = sisip(sisip(s.fragmentShader, '#include <common>', `varying vec3 vO, vNO; uniform float uTepi, uTembus;${UDARA}`), '#include <opaque_fragment>', TEPI);
+    s.fragmentShader = riakkan(sisip(sisip(s.fragmentShader, '#include <common>', `varying vec3 vO, vNO; uniform float uTepi, uTembus;${UDARA}${RIAK()}`), '#include <opaque_fragment>', TEPI));
   });
 }
 
 export function pasangCahaya(adegan, K, hemat = false) {
+  if (!hemat) THREE.ShaderChunk.shadowmap_pars_fragment = halus(THREE.ShaderChunk.shadowmap_pars_fragment);
   const V = ([x, y, z]) => new THREE.Vector3(x, y, z).normalize(); F.fArah.value.copy(V(K.dari)); F.fPiring.value.copy(V(K.matahari)); F.fAngin.value = K.angin;
-  F.fSurya.value.set(K.cahaya[0]).multiplyScalar(K.cahaya[1] / Math.PI); F.fTeduh.value.set(K.teduh[0]).multiplyScalar(K.teduh[1] / Math.PI); F.fPantul.value.set(K.pantul); F.fKabut.value.set(K.kabut[0]); F.fKabutM.value.set(K.kabut[1]); F.fJarak.value.set(K.kabut[2], K.kabut[3]);
+  F.fSurya.value.set(K.cahaya[0]).multiplyScalar(K.cahaya[1] / Math.PI); F.fTeduh.value.set(K.teduh[0]).multiplyScalar(K.teduh[1] / Math.PI); F.fPantul.value.set(K.pantul); F.fKabut.value.set(K.kabut[0]); F.fKabutM.value.set(K.kabut[1]); F.fJarak.value.set(K.kabut[2], K.kabut[3]); if (K.riak) { F.fRiak.value = K.riak; F.tRiak.value ||= buatRiak(); }
   const surya = new THREE.DirectionalLight(...K.cahaya), isi = new THREE.HemisphereLight(K.teduh[0], K.pantul, K.teduh[1]), L = hemat ? 17 : 26, T = hemat ? 13 : 18;
   surya.castShadow = true; surya.shadow.mapSize.setScalar(hemat ? 1024 : 2048); Object.assign(surya.shadow.camera, { left: -L, right: L, top: T, bottom: -T, near: 1, far: 110 }); surya.shadow.normalBias = .045; surya.shadow.bias = -.0004; surya.shadow.radius = 2.4; adegan.add(surya, surya.target, isi);
   return { surya, isi, ikuti(x, y, z = -3) { surya.target.position.set(x, y, z); surya.position.copy(surya.target.position).addScaledVector(F.fArah.value, 55); } };   // bayangan tajam hanya di sekitar benda utama

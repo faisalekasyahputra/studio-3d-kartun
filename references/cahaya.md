@@ -47,11 +47,11 @@ const paving = film({ kunci: 'paving', relief: 1, gores: .04, vertexColors: fals
   diffuseColor.rgb = mix(vec3(.05, .05, .09), mix(vec3(.23, .22, .33), vec3(.42, .37, .48), acak), batu); hT = batu * (.05 + .02 * acak);` });
 ```
 
-- Untuk tanah yang diinjak, coraknya ditulis di `bahanTanah` (`src/tanah.js`) supaya kedua panggung memakainya. Paving sudah ada: isi `lantai: 'ubin'` di konsep. Corak lain mengikuti pola yang sama.
+- Untuk tanah yang diinjak, coraknya ditulis di `bahanTanah` (`src/tanah.js`) supaya kedua panggung memakainya. Paving dan pasir bergaris sudah ada: `lantai: 'ubin'` atau `'pasir'` di konsep. Corak lain mengikuti pola yang sama.
 - Pakai posisi dunia, bukan UV. Untuk permukaan yang menghadap ke mana-mana: `tiga(tekstur, vO * skala, vNO)`, tekstur dari tiga arah yang tidak melar di tebing.
 - `tDerau` berisi empat derau: R lembut besar, G lembut sedang, B gumpalan bulat, A halus. Campur dua ukuran yang arahnya diputar supaya ulangannya tidak terlihat.
 - Beri tiga warna per permukaan: utama, gelap, terang.
-- Relief dari `hT` kasar bila coraknya halus, karena dihitung per blok 2 x 2 piksel. Untuk corak halus simpan kemiringannya di tekstur lalu isi `gN` (contoh: dedaunan di `src/tanaman.js`).
+- Relief dari `hT` kasar bila coraknya halus, karena dihitung per blok 2 x 2 piksel. Untuk corak halus simpan kemiringannya di tekstur lalu isi `gN` (contoh: dedaunan di `src/tanaman.js`). Lunakkan juga di tempat permukaannya dilihat hampir sejajar, kalau tidak ia menjadi garis yang bergetar (contoh: baris `pasir` di `src/tanah.js`).
 - Bahan dengan `kunci` sama memakai program shader yang sama. Beri kunci berbeda bila `warna`-nya berbeda.
 - Angka negatif yang disisipkan ke GLSL sesudah tanda kurang menjadi `--` dan menggagalkan shader. Bungkus dengan kurung.
 
@@ -59,7 +59,7 @@ const paving = film({ kunci: 'paving', relief: 1, gores: .04, vertexColors: fals
 
 Semua angka di satu baris `src/konsep.js`. Kerjakan berurutan, potret sesudah tiap langkah:
 
-1. `langit`: empat warna. Kaki langit paling terang, puncaknya paling pekat.
+1. `langit`: empat warna. Kaki langit paling terang, puncaknya paling pekat. Di bawah air terbalik: terang di atas, pekat di kejauhan.
 2. `cahaya`: warna dan kuatnya, sampai sisi terang benda utama cerah tetapi tidak putih.
 3. `teduh`: warnanya diambil dari puncak langit, dinaikkan sampai bagian gelap masih menampakkan bentuk.
 4. `kabut`: warna kaki langit. Mulai di belakang benda utama, tebalnya sampai punggung terjauh hampir menyatu dengan langit.
@@ -72,12 +72,14 @@ Semua angka di satu baris `src/konsep.js`. Kerjakan berurutan, potret sesudah ti
 | Senja | `#ffc084` 3.5 | `#b48cf0` 1.05 | 34, 150 | rendah (.38) |
 | Malam | `#a9c4ff` 1.55 | `#4a5fd0` .95 | 20, 105 | tinggi (.62) |
 | Malam hujan | `#a9c4ff` 1.5 | `#5a6fd8` 1.05 | 14, 74 | tinggi (.62) |
+| Dasar laut | `#fff4d8` 3 | `#6fcdf0` 1.35 | 9, 58 | hampir tegak (.9) |
 | Mendung | `#dfe6f5` 1.8 | `#c3d0e8` 1.7 | 18, 90 | tinggi (.7) |
-| Bawah laut | `#bfeaff` 2.2 | `#2f8fc0` 1.3 | 8, 45 | hampir tegak (.9) |
 
-Dua baris terakhir hanya titik awal: belum dicoba sejauh lima yang pertama.
+Baris terakhir hanya titik awal: belum dicoba sejauh yang lain.
 
 **Malam** tidak dibuat dengan menggelapkan semuanya. Bulannya cukup terang untuk menunjukkan bentuk, langitnya gelap di puncak dan kebiruan di kaki langit, lalu satu sumber hangat menjadi pusat perhatian. Bintang muncul sendiri di langit yang gelap.
+
+**Bawah air** terbaca dari lima hal, contohnya konsep `laut`: kabut biru yang cepat pekat, langit yang terang di atas dan pekat di kejauhan, jaring cahaya yang berjalan di semua benda (`riak: 1`), berkas cahaya dari permukaan (`berkas: 9`), dan gelembung yang keluar dari sebuah sebab ([efek.md](efek.md)). Mataharinya tetap hangat. Yang biru hanya isi bayangan dan kabutnya, supaya pasir dan karang tidak ikut membiru.
 
 ## Lampu di dalam adegan
 
@@ -92,9 +94,10 @@ Dua baris terakhir hanya titik awal: belum dicoba sejauh lima yang pertama.
 
 Satu peta 2048 (HP 1024) yang hanya menutup sekitar 52 x 36 m di sekeliling benda utama dan mengikutinya. Lebih luas berarti lebih kabur.
 
+- Tepinya lembut tanpa bintik: lima cicipan di setiap piksel, lalu delapan lagi hanya di tepi bayangannya. Tambahannya 0 sampai 2 milidetik pada 1920 x 1080. HP memakai bawaan three.js.
 - Garis putus-putus di permukaan: naikkan `normalBias` (.045). Benda tampak melayang: turunkan.
 - Tanah tidak ikut membuat bayangan, hanya menerima. Tanah yang membayangi dirinya sendiri bergaris di bibir tebing.
-- **Bayangan sentuh**: noda gelap yang lembut di kaki setiap benda. Tanpa ini, benda yang diterangi lampu titik tampak melayang. `buatSentuh(adegan, lapang.H, [[x, z, putar, setengah panjang, setengah lebar], ...])`, sedikit lebih lebar dari kakinya. `keliling.js` memasangnya sendiri untuk benda utama dan isi kolom `tata`.
+- **Bayangan sentuh**: noda gelap yang lembut di kaki setiap benda. Tanpa ini, benda yang diterangi lampu titik tampak melayang. `buatSentuh(adegan, lapang.H, [[x, z, putar, setengah panjang, setengah lebar], ...])`, sedikit lebih lebar dari kakinya. `keliling.js` memasangnya sendiri untuk benda utama dan isi kolom `tata`. Di tempat yang sangat terang nodanya terlalu hitam: ganti warnanya lewat kolom `sentuh`.
 
 ## Tanah basah
 
@@ -109,10 +112,8 @@ Hanya untuk tanah rata, karena cerminnya satu bidang. Ia menggambar seluruh adeg
 
 ## Tambahan bila konsepnya meminta
 
-Belum ada di templat:
-
-- **Berkas cahaya** di hutan atau jendela: tiga sampai enam bidang miring yang memudar di tepinya, menambah cahaya, searah `fArah`. Tipis saja, 5 sampai 8%.
-- **Udara bergetar** di atas api: salin gambar layar ke tekstur, gambar ulang daerah di atas api dengan geseran kecil dari `tDerau` yang bergerak ke atas.
+- **Berkas cahaya**: kolom `berkas` di konsep, atau `buatBerkas(adegan, K)` dari `src/laut.js`. Dibuat untuk bawah air. Di padang dan hutan malam ia tampak samar; untuk sinar yang menembus pohon atau jendela, perkuat dulu angka `.7` di akhir shadernya dan lihat gambarnya.
+- **Udara bergetar** di atas api belum ada di templat: salin gambar layar ke tekstur, gambar ulang daerah di atas api dengan geseran kecil dari `tDerau` yang bergerak ke atas.
 
 ## Yang sering salah
 
@@ -125,3 +126,4 @@ Belum ada di templat:
 | Debu dan asap terlalu gelap | Isi teduhnya kurang; asap menembuskan cahaya, jadi teduhnya lebih terang daripada benda padat |
 | Benda GLB tidak ikut berkabut | Belum dilewatkan `sinema()` |
 | Benda dan latar menyatu | Tepi menyalanya mati (piringan matahari di depan?) atau kabut mulai terlalu dekat |
+| Benda dari Blender menyatu dengan latar yang terang | Tepi bawaannya (.3) tenggelam. `tambal(bahan, 'tepi', s => { s.uniforms.uTepi.value = 1.1; })` dari `src/cahaya.js`; contohnya di `src/peti.js` |

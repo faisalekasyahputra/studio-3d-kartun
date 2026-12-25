@@ -68,13 +68,13 @@ Gaya disimpan di modul, konsep disimpan di data. Yang berubah saat pindah konsep
 | Warna langit, cahaya, kabut, tanah, air | satu baris di `src/konsep.js` |
 | Tanaman, atau yang menggantikan tanaman (karang, jamur, rumah, papan reklame) | resep di `src/tanaman.js`, benda di `model/benda/` |
 | Bentuk kejauhan: kubah, runcing, meja, atap kota | kolom `punggung`, atau satu isian baru di `PUNGGUNG` (`src/tanah.js`) |
-| Tanah yang diinjak: tanah, paving, genangan | kolom `lantai` dan `genang`, atau corak baru di `bahanTanah` (`src/tanah.js`) |
+| Tanah yang diinjak: tanah, paving, pasir, genangan | kolom `lantai` dan `genang`, atau corak baru di `bahanTanah` (`src/tanah.js`) |
 | Benda utama | `model/benda/<id>.py` atau `model/kendaraan/<id>.py` |
 | Efek apa keluar dari mana | sumbernya di `src/keliling.js` (benda diam) atau `src/efek.js` (benda berjalan) |
 
 Yang **tidak** berubah: dua nada cat, sapuan kuas, tepi menyala, kabut hangat menurut jarak, cara melebihkan bentuk, cara memanggang bahan, cara asap dan air dihitung, dan cara daun bergoyang. Itulah tanda tangannya. Bila sebuah konsep terasa butuh mengubah salah satunya, tunjukkan gambarnya dan tanyakan dulu.
 
-Lima contoh sudah ada di templat (`?konsep=padang`, `salju`, `gurun`, `malam`, `kampung`). Buka semuanya berdampingan: tempatnya berbeda jauh, pembuatnya terasa sama.
+Enam contoh sudah ada di templat (`?konsep=padang`, `salju`, `gurun`, `malam`, `kampung`, `laut`). Buka semuanya berdampingan: tempatnya berbeda jauh, pembuatnya terasa sama.
 
 ## Sepuluh pertanyaan
 

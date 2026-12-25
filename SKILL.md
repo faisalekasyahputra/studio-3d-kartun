@@ -15,7 +15,7 @@ Skill ini membawa satu gaya dan cara membuatnya: bentuk dari kode Blender, alam 
 
 ```bash
 node SKILL/alat/cek.mjs                                    # alat yang sudah dan belum ada, beserta tautan unduhnya
-node SKILL/alat/mulai.mjs <folder baru> "Nama Proyek"      # menyalin panggung: lima konsep contoh, satu kendaraan, dua benda, semua efek
+node SKILL/alat/mulai.mjs <folder baru> "Nama Proyek"      # menyalin panggung: enam konsep contoh, satu kendaraan, tiga benda, semua efek
 cd <folder baru> && npm install && npm run dev             # npm run dev dijalankan di latar belakang
 ```
 
@@ -27,6 +27,8 @@ Alat yang belum ada: sebutkan ke pengguna beserta tautannya, dan pasang hanya bi
 |---|---|---|
 | Diam: api unggun, tokoh, produk, makanan, bangunan | `keliling.html?benda=<id>` | mengitari dari segala arah |
 | Berjalan: kendaraan | `index.html` | dari samping, mengikuti |
+
+**Cukup satu tempat?** Tulis baris konsepnya, lalu hapus baris contoh yang tidak dipakai di `src/konsep.js`; tombol pemilihnya hilang sendiri. Panggung yang tidak dipakai boleh ikut dihapus: halamannya, tautan `#lain` di halaman satunya, dan namanya di `vite.config.js`.
 
 **Proyeknya sudah ada?** Tetap buat panggung di folder terpisah untuk membentuk dan menilai. Sesudah jadi, `alat/ambil.mjs` menyalin modul dan modelnya ke proyek itu tanpa menimpa apa pun: [uji.md](references/uji.md), "Memakai hasilnya di proyek lain".
 
@@ -44,7 +46,7 @@ Tiap langkah berakhir dengan **potret yang sungguh dilihat dan ditunjukkan ke pe
 | 4. Bahan | Panggang, padatkan, lihat di dunianya | Logam, karet, kayu, kain terbedakan | [geometri.md](references/geometri.md) |
 | 5. Alam | Tanaman atau penggantinya, batu, kejauhan, air | Kelima lapisnya terisi | [alam.md](references/alam.md) |
 | 6. Efek | Asap, api, debu, air, serpihan, masing-masing dari sebabnya | Setiap efek bisa ditunjuk sumbernya | [efek.md](references/efek.md) |
-| 7. Gerak dan suara | Bobot, gerak susulan, yang hidup sendiri, bunyinya | Ada yang bergerak walau tidak disentuh | [gerak.md](references/gerak.md) |
+| 7. Gerak | Bobot, gerak susulan, yang hidup sendiri; bunyinya bila diminta | Ada yang bergerak walau tidak disentuh | [gerak.md](references/gerak.md) |
 | 8. Periksa | Sepuluh pertanyaan mata, uji, laju, HP | Semua "ya", konsol bersih | [uji.md](references/uji.md) |
 
 Tokoh dikerjakan sejajar dengan langkah 3: [tokoh.md](references/tokoh.md). Gambar konsep, ikon, dan tekstur bila perlu: [gambar.md](references/gambar.md), dengan kalimat siap pakai di [prompt.md](references/prompt.md).
@@ -62,6 +64,7 @@ Hanya diminta satu bagian (satu benda, satu efek)? Kerjakan langkah 1, langkah i
 | Asap, debu, uap, api | simulasi gas di kartu grafis | `src/gas.js`; api unggun lengkap di `api.js` | digambar langsung |
 | Air, percikan, tanah basah | simulasi air dangkal; genangan bercermin | `src/air.js`, `basah.js` | digambar langsung |
 | Hujan, serbuk, pendar, bayangan sentuh, serpihan | kode saja | `src/butir.js` | digambar langsung |
+| Bawah air: jaring cahaya, berkas, gelembung | shader dan kode | `src/cahaya.js`, `laut.js` | digambar langsung |
 | Gerak | planck, 240 langkah per detik, dan pegas | `src/fisika.js`, `bantu.js` | |
 | Suara | sintesis per sampel, tanpa berkas audio | `src/suara-mesin.js` | |
 | Potret | Chrome tanpa jendela | `alat/potret.mjs` | `potret/*.jpg` |

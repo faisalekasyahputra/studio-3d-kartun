@@ -6,7 +6,7 @@
 //   node alat/potret.mjs benda <id> [derajat]        benda dari kolom `benda` di tepi jalan, dari dekat; sudutnya sama seperti `dekat`. Satu benda saja di tengah lapangan: keliling --benda <id>
 //   node alat/potret.mjs ukur                        waktu menggambar satu bingkai (ms), jumlah panggilan gambar, dan segitiga, termasuk bayangan, cermin, dan gas. Pakai bersama --ukuran 1920x1080
 //   node alat/potret.mjs js "<kode>"                 kode bebas di halaman: G = window.__game, T(ms) = tunggu, Q(q) = document.querySelector; nilai `return` dicetak
-// Halaman: --konsep malam | --benda api (panggung keliling) | --port 5173 | --url ALAMAT lengkap untuk yang lain. Halaman tanpa window.__game: --tunggu 3 (detik sesudah terbuka), hanya untuk `layar` dan `js`
+// Halaman: --konsep malam | --benda api (panggung keliling) | --benih 7 (susunan tanaman lain) | --port 5173 | --url ALAMAT lengkap untuk yang lain. Halaman tanpa window.__game: --tunggu 3 (detik sesudah terbuka), hanya untuk `layar` dan `js`
 // Layar: --ukuran 1280x720 | --hp (812x375, sentuh) | --hp-tegak (375x812, sentuh) | --rapat 2 (piksel per titik; bawaan 1, HP 2) | --polos (hanya gambar 3D, tanpa tombol)
 // Hasil: --ke FOLDER | --nama NAMA. Kode keluar bukan 0 bila ada galat di konsol. Chrome di tempat lain: isi variabel lingkungan CHROME dengan alamat programnya.
 import { spawn } from 'node:child_process';
@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os';
 
 const arg = process.argv.slice(2), ada = k => arg.includes('--' + k), opsi = (k, d) => ada(k) ? arg[arg.indexOf('--' + k) + 1] : d, tidur = ms => new Promise(r => setTimeout(r, ms));
 const [resep = 'layar', isi] = arg, sudut = (v, d) => (v === undefined || isNaN(v) ? d : +v) * Math.PI / 180, KE = resolve(opsi('ke', 'potret')), sentuh = ada('hp') || ada('hp-tegak');
-const URL_ = opsi('url', `http://localhost:${opsi('port', 5173)}/${resep === 'keliling' || ada('benda') ? 'keliling.html' : ''}?${new URLSearchParams(['konsep', 'benda'].filter(ada).map(k => [k, opsi(k)]))}`);
+const URL_ = opsi('url', `http://localhost:${opsi('port', 5173)}/${resep === 'keliling' || ada('benda') ? 'keliling.html' : ''}?${new URLSearchParams(['konsep', 'benda', 'benih'].filter(ada).map(k => [k, opsi(k)]))}`);
 const [w, h] = opsi('ukuran', ada('hp') ? '812x375' : ada('hp-tegak') ? '375x812' : '1280x720').split('x').map(Number);
 const nama = opsi('nama', resep + (ada('hp') ? '-hp' : ada('hp-tegak') ? '-hptegak' : ''));
 const RESEP = {
@@ -48,7 +48,7 @@ ws.onmessage = e => {
 async function selesai(kode) { k('Browser.close').catch(() => {}); await Promise.race([mati, tidur(4000)]); c.kill(); try { rmSync(profil, { recursive: true, force: true, maxRetries: 20, retryDelay: 150 }); } catch { console.log('Profil sementara belum terhapus: ' + profil); } process.exit(kode); }
 const batas = setTimeout(() => { console.log('HABIS WAKTU 2 menit', log.join('\n')); selesai(1); }, 120000);
 const { browserContextId } = await k('Target.createBrowserContext'), { targetId } = await k('Target.createTarget', { url: 'about:blank', browserContextId }), { sessionId: s } = await k('Target.attachToTarget', { targetId, flatten: true });
-const js = async x => { const r = await k('Runtime.evaluate', { expression: `(async()=>{${x}})()`, awaitPromise: true, returnByValue: true }, s); if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description); return r.result.value; };
+const js = async x => { const r = await k('Runtime.evaluate', { expression: `(async()=>{const T=ms=>new Promise(r=>setTimeout(r,ms)),Q=q=>document.querySelector(q);{${x}\n}})()`, awaitPromise: true, returnByValue: true }, s); if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description); return r.result.value; };
 async function siap() {   // berhenti lebih awal bila vite menampilkan salah tulis atau halamannya jatuh, supaya sebabnya langsung terbaca
   if (ada('tunggu')) return js(`await T(${+opsi('tunggu') * 1000});`);
   for (const t0 = Date.now(); !await js('return !!window.__game'); await tidur(100)) {
@@ -60,7 +60,6 @@ async function siap() {   // berhenti lebih awal bila vite menampilkan salah tul
 try {
   await k('Page.enable', {}, s); await k('Runtime.enable', {}, s);
   await k('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: +opsi('rapat', sentuh ? 2 : 1), mobile: sentuh }, s); if (sentuh) await k('Emulation.setTouchEmulationEnabled', { enabled: true }, s);
-  await k('Page.addScriptToEvaluateOnNewDocument', { source: 'window.T=ms=>new Promise(r=>setTimeout(r,ms)); window.Q=q=>document.querySelector(q);' }, s);
   for (let coba = 0; ; coba++) try { await k('Page.navigate', { url: URL_ }, s); await siap(); const v = await js(`const G=window.__game; ${RESEP[resep]()}`); if (v !== undefined) console.log(nama, JSON.stringify(v)); break; }
   catch (e) { if (coba > 2 || !/navigated or closed|context was destroyed/.test(e.message)) throw e; await tidur(1500); }   // vite memuat ulang halaman saat berkas baru berubah: ulangi dari awal
   if (ada('polos')) await js(`document.head.append(Object.assign(document.createElement('style'), { textContent: 'body > * { visibility: hidden !important } canvas { visibility: visible !important }' }));`);

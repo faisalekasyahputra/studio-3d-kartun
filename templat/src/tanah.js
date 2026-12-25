@@ -15,7 +15,7 @@ export const UBIN = `vec3 ubin(vec2 p) { vec2 q = p * vec2(1.9, 2.5); q.x += .5 
  *  kasar   seberapa tidak rata tepinya      dalam = GLSL yang mengubah j, warna tanah terinjak      akhir = GLSL yang mengubah k, warna akhirnya, dan hT, reliefnya (m)
  *  Tersedia di dalamnya: p (titik dunia), dk (1 dekat, 0 jauh), n1 n2 n3 (derau besar, sedang, halus), jk (jarak ke tepi), tegak (1 = dinding). K.lantai = 'ubin' mengganti tanah terinjaknya menjadi paving */
 export function bahanTanah(K, { kunci, injak, serat, kasar = 1, dalam = '', akhir = '', pars = '', ...lain }) {
-  const [T, J] = [K.tanah, K.jalan].map(l => l.map(glsl3)), paving = K.lantai === 'ubin';
+  const [T, J] = [K.tanah, K.jalan].map(l => l.map(glsl3)), paving = K.lantai === 'ubin', pasir = K.lantai === 'pasir';
   return film({ kunci: 'tanah' + kunci + K.nama, gores: .05, tepi: .16, relief: 1, pars: (paving ? UBIN : '') + pars, ...lain, warna: `
     vec3 p = vO; float jauhnya = length(vViewPosition), dk = smoothstep(62., 9., jauhnya), tegak = smoothstep(.74, .5, vNO.y);
     vec4 n1 = texture2D(tDerau, p.xz * .017), n2 = texture2D(tDerau, mat2(.8, .6, -.6, .8) * p.xz * .11), n3 = texture2D(tDerau, mat2(.36, .93, -.93, .36) * p.xz * .46, 1.);
@@ -23,8 +23,9 @@ export function bahanTanah(K, { kunci, injak, serat, kasar = 1, dalam = '', akhi
     float jk = ${injak} - ((n2.r - .5) * .5 + (n2.a - .5) * .16 + (n3.g - .5) * .1) * ${kasar.toFixed(2)}, sr = texture2D(tDerau, ${serat}, .7).g, hJ = (sr * .05 + n3.g * .04) * dk;   // jk < 0: tanah terinjak
     vec3 j = mix(${J[0]}, ${J[1]}, smoothstep(.36, .74, sr * .6 + n2.g * .4)); j = mix(j, ${J[2]}, smoothstep(.56, .8, n3.r * .55 + sr * .45) * .55);
     ${paving ? `{ vec3 u = ubin(p.xz); float rinci = smoothstep(26., 8., jauhnya); j = mix(${J[0]}, ${J[1]}, smoothstep(.3, .75, n1.r * .6 + u.y * .4)); j = mix(j, ${J[2]}, step(.8, u.y) * .55); j = mix(${J[1]} * .62, j, mix(.8, u.x, rinci)); hJ = u.x * (.03 + .014 * u.y) * rinci; }` : ''}
-    ${dalam} j *= mix(.8, 1., smoothstep(0., .5, -jk)); float lj = .04 + fwidth(jk), g = smoothstep(-lj, lj, jk);                                                      // tepinya menggelap
-    k = mix(j, k * mix(.72, 1., smoothstep(0., .5, jk)), g); hT = mix(hJ, hT, smoothstep(-.18, .18, jk));
+    ${dalam} j *= mix(${pasir ? '1.' : '.8'}, 1., smoothstep(0., .5, -jk)); float lj = ${pasir ? '1.8' : '.04 + fwidth(jk)'}, g = smoothstep(-lj, lj, jk);                                                      // tepinya menggelap
+    k = mix(j, k * mix(${pasir ? '1.' : '.72'}, 1., smoothstep(0., .5, jk)), g); hT = mix(hJ, hT, smoothstep(-.18, .18, jk));
+    ${pasir ? `{ float f = dot(p.xz, vec2(.36, .93)) * 17. + (n1.r - .5) * 30. + (n2.g - .5) * 8., g2 = f + .6 * sin(f), kuat = smoothstep(34., 9., jauhnya) * smoothstep(.86, .985, vNO.y) * smoothstep(.2, .55, n1.g * .4 + n2.r * .6); k *= 1. + kuat * (.085 * sin(g2) - .03); hT = (hT * .5 + kuat * .02 * sin(g2)) * smoothstep(.06, .26, abs(dot(vNO, normalize(cameraPosition - vO)))); }   // riak pasir: punggungnya tajam sebelah, hilang di lereng dan di kejauhan` : ''}
     ${akhir} diffuseColor.rgb *= k;` });
 }
 

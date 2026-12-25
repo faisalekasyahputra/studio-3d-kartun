@@ -17,7 +17,7 @@ def kembaran(L, M):   # {benda: (sumber, peta titik)}
     for o in L:
         V = [v.co for v in o.data.vertices]; c = sum(V, Vector()) / len(V); kd = None
         for s, cs, Vs in S if not o.get('unik') else ():
-            if len(Vs) != len(V) or len(s.data.polygons) != len(o.data.polygons): continue
+            if s.get('unik') or len(Vs) != len(V) or len(s.data.polygons) != len(o.data.polygons): continue
             for m in M:
                 if ((m @ cs) - c).length > 3e-4: continue
                 if kd is None: kd = KDTree(len(V)); [kd.insert(v, i) for i, v in enumerate(V)]; kd.balance()

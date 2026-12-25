@@ -2,28 +2,32 @@
 //   ?konsep=<baris di konsep.js>   ?benda=api | kosong | <id di public/benda>   ?hemat=1 memaksa versi HP
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { K, adegan, hemat, jalankan, kamera, renderer, tanya, ukurLayar } from './panggung.js';
+import { K, adegan, benih, hemat, jalankan, kamera, renderer, tanya, ukurLayar } from './panggung.js';
 import { F, pasangCahaya } from './cahaya.js';
 import { pasangLangit } from './langit.js';
 import { buatLapang } from './lapang.js';
 import { buatApi } from './api.js';
 import { buatCermin, tanahBasah } from './basah.js';
 import { buatButiran, buatSentuh, pasangNyala } from './butir.js';
+import { buatBerkas } from './laut.js';
 import { buatBenda } from './model.js';
 import { bahanTanaman, tumbuhan } from './tanaman.js';
 import { letak, tanam } from './tanah.js';
 
-const UTAMA = tanya.get('benda') || K.utama || 'api', api = UTAMA === 'api', TATA = K.tata || (api ? [['kayuDuduk', -2.46, .43, -80, .42], ['kayuDuduk', .65, -2.42, 165, .44], ['kayuDuduk', 2.1, 1.3, 58, .4]] : []);   // tanpa kolom `tata`: tiga batang kayu untuk duduk mengelilingi apinya
-const cahaya = pasangCahaya(adegan, K, hemat), langit = pasangLangit(adegan, renderer, K, hemat, { keliling: true }), lapang = buatLapang(adegan, K, { hemat, gosong: +api, terisi: (x, z) => TATA.some(([, a, b, , s]) => Math.hypot(x - a, z - b) < s * 2.2), ...(K.genang && tanahBasah(K)) });
-cahaya.ikuti(0, 0, 0); buatButiran(adegan, K, hemat); const cermin = K.genang && buatCermin(adegan, K, { jari: lapang.jari, hemat });
+/** Benda utama yang bergerak sendiri: id → modulnya. Modulnya mengekspor buat(adegan, K, { hemat, lapang }), hasilnya { perbarui(dt, waktu) } yang dipanggil tiap bingkai; boleh juga mengekspor TANAH = pilihan untuk buatLapang */
+const HIDUP = { 'peti-harta': () => import('./peti.js') };
+const UTAMA = tanya.get('benda') || K.utama || 'api', api = UTAMA === 'api', modul = await HIDUP[UTAMA]?.(), TATA = K.tata || (api ? [['kayuDuduk', -2.46, .43, -80, .42], ['kayuDuduk', .65, -2.42, 165, .44], ['kayuDuduk', 2.1, 1.3, 58, .4]] : []);   // tanpa kolom `tata`: tiga batang kayu untuk duduk mengelilingi apinya
+const cahaya = pasangCahaya(adegan, K, hemat), langit = pasangLangit(adegan, renderer, K, hemat, { keliling: true }), lapang = buatLapang(adegan, K, { hemat, benih, gosong: +api, terisi: (x, z) => TATA.some(([, a, b, , s]) => Math.hypot(x - a, z - b) < s * 2.2), ...(K.genang && tanahBasah(K)), ...modul?.TANAH });
+cahaya.ikuti(0, 0, 0); buatButiran(adegan, K, hemat); if (K.berkas) buatBerkas(adegan, K); const cermin = K.genang && buatCermin(adegan, K, { jari: lapang.jari, hemat });
 
 /* ---------- Benda utama di (0, 0), lalu benda di sekelilingnya ---------- */
 const sentuh = [], alas = (B, x, z, putar, s = 1) => sentuh.push([x, z, putar, (B.max.x - B.min.x) * .62 * s, (B.max.z - B.min.z) * .66 * s]);   // noda gelap sedikit lebih lebar dari kakinya
 let nyala = null, sumber = null;   // sumber = benda yang mengeluarkan cahayanya
 if (api) { nyala = await buatApi(adegan, renderer, K, { hemat }); sumber = nyala.kayu; }
+else if (modul) nyala = await modul.buat(adegan, K, { hemat, lapang });
 else if (UTAMA !== 'kosong') { const [, , , sudut = 0, cat, lampu] = K.benda.find(b => b[0] === UTAMA) || [], o = sumber = await buatBenda(UTAMA, cat); o.rotation.y = THREE.MathUtils.degToRad(sudut); alas(new THREE.Box3().setFromObject(o.getObjectByName('bodi') || o), 0, 0, 0); if (lampu) pasangNyala(o, lampu); adegan.add(o); }   // warna dan lampunya dibaca dari baris yang sama di kolom `benda`
 for (const nama of new Set(TATA.map(t => t[0]))) { const g = tumbuhan(nama, K, true); g.computeBoundingBox(); tanam(adegan, g, bahanTanaman, TATA.filter(t => t[0] === nama).map(([, x, z, putar, s]) => { alas(g.boundingBox, x, z, putar, s); return [letak(x, lapang.H(x, z) - .01, z, 0, THREE.MathUtils.degToRad(putar), 0, s), 1, 1, 1]; })); }
-buatSentuh(adegan, lapang.H, sentuh); const lampu = []; adegan.traverse(o => { if (o.isPointLight) lampu.push(o); });
+buatSentuh(adegan, lapang.H, sentuh, ...(K.sentuh || [])); const lampu = []; adegan.traverse(o => { if (o.isPointLight) lampu.push(o); });
 
 /* ---------- Kamera: seret untuk mengitari, gulir atau cubit untuk mendekat, panah kiri dan kanan untuk papan tik ---------- */
 const PUSAT = new THREE.Vector3(0, 1.15, 0), kendali = new OrbitControls(kamera, renderer.domElement); kendali.target.copy(PUSAT); Object.assign(kendali, { enableDamping: true, dampingFactor: .08, rotateSpeed: .6, enablePan: false, minDistance: 3.6, maxDistance: 14, minPolarAngle: .6, maxPolarAngle: 1.5 });

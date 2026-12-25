@@ -16,11 +16,15 @@ Tiga aturan:
 | Percikan, air mancur | butir air dengan gravitasi dan hambatan udara | `air.percik` di `src/air.js` |
 | Hujan, salju, serbuk sari, kunang-kunang | butiran di sekitar kamera | kolom `udara` di `src/konsep.js` |
 | Riak hujan di genangan | ikut sendiri bila tanahnya basah dan sedang hujan | `src/basah.js` |
+| Gelembung di dalam air | bola yang naik, berkelok, dan gepeng menurut besarnya | `buatGelembung` di `src/laut.js` |
+| Berkas cahaya dari permukaan air | bidang yang memudar di tepinya dan selalu menghadap kamera | kolom `berkas` di `src/konsep.js` |
 | Serpihan tanah, batu, salju | bentuk 3D yang memantul lalu mengecil | `buatGumpalan` di `src/butir.js` |
 | Jejak ban, bekas gosong | menggelapkan tanah di bawahnya | jejak di `src/efek.js`; gosong lewat `gosong` di `buatLapang` |
 | Semburan jet | inti bercahaya, api dari gas, lampu | `src/efek.js` |
 
 Tempat menyambungkannya: `src/keliling.js` untuk benda diam, `perbarui()` di `src/efek.js` untuk benda berjalan. Efek baru = menambah sumber di sana.
+
+**Benda utama yang bergerak sendiri** (peti yang mendengkur, mesin, jam) mendapat modulnya sendiri, didaftarkan di `HIDUP` di `src/keliling.js`. Contohnya `src/peti.js`. Satu angka, `isi`, adalah udara yang terperangkap di dalamnya: makin penuh tutupnya bergetar, lalu terangkat dan melepaskan gelembung, lalu turun lagi. Getaran, bukaan, dan jumlah gelembungnya semua dibaca dari situ.
 
 ## Gas, dua cara memasangnya
 
@@ -43,7 +47,7 @@ gas.sumber({ dari: [x0, y0], ke: [x1, y1], r: .3, v: [vx, vy], dorong: .5, asap:
 - Isinya: `asap` naik pelan, `debu` jatuh, `uap` naik dan cepat hilang, `api` naik paling cepat lalu berubah menjadi asap. Yang masuk akal 0,1 sampai 1,3.
 - Paling banyak 24 sumber sekaligus. Di luar bidangnya tidak ada gas.
 - `skala` (cara berdiri): besarnya bidang dan kerutannya, panci .3, api unggun 1. Angka di `sumber` tetap meter sungguhan, jadi resep yang dikecilkan dikalikan sendiri: ukurannya kali `skala`, kecepatannya kali akar `skala`. Contohnya di `src/api.js`.
-- `alas` (cara berdiri): tinggi di bawah mana hanya ada api, bukan asap. Untuk api di atas kayu.
+- `alas` (cara berdiri): tinggi di bawah mana hanya ada api, bukan asap. Untuk api di atas kayu. Makin ke depan lapisannya, makin tinggi apinya mulai menyala, jadi pangkal kayunya tetap terlihat.
 - `gas.terangi(x, y, z, warna, kuat, jarak)`: satu lampu yang mewarnai asapnya, di ruang dunia. Asap tidak membaca `PointLight`, jadi asap malam di dekat lampion butuh baris ini.
 
 **Resep yang sudah dicoba.** Berdiri:
@@ -52,6 +56,7 @@ gas.sumber({ dari: [x0, y0], ke: [x1, y1], r: .3, v: [vx, vy], dorong: .5, asap:
 |---|---|
 | Api unggun | `await buatApi(adegan, renderer, K)`, lalu `api.perbarui(dt, waktu)` tiap bingkai. Lidahnya sekitar 1,5 m; `{ pusat, skala }` untuk tempat dan ukuran lain |
 | Uap panci | `skala: .3`, `pusat` di permukaan airnya, sedikit di bawah bibir panci: `{ dari: [-.08, .04], ke: [.08, .04], r: .16, v: [0, 1.1], dorong: .35, uap: .5 }`, dan lampu terdekat `gas.terangi(x, y, z, '#ffb155', 1.6, 1.4)` |
+| Kawah, kebakaran besar | `skala: 5`, bibir kawahnya 3 m di atas `pusat`: `{ dari: [-1.8, 3], ke: [1.8, 3], r: 1.5, v: [0, 3.6], dorong: .6, api: 1, asap: .7 }`. Asapnya melebar sampai belasan meter, jadi beri jarak pandang 30 m atau lebih |
 
 Berjalan, `y` = tinggi tanah di titik itu:
 
@@ -90,6 +95,8 @@ Pola `src/api.js` berlaku untuk tungku, obor, lilin, dan kebakaran:
 
 Api yang lebih kecil: `buatApi(adegan, renderer, K, { pusat, skala: .4 })`, dan kayu, batu, percik, serta lampunya ikut mengecil (dicoba sampai .25). Terlalu putih = `api` di atas 1,3 atau sumbernya bertumpuk. Percik jangan dibuat dari kolom `udara`: itu mengisi seluruh udara, bukan keluar dari api.
 
+**Api di depan benda gelap** harus penuh dan makin jingga, jangan kuning setengah tembus: kuning yang menggelap menjadi cokelat muda, dan kayunya tampak seperti kaca. Karena itu `pekat` tiap lapisan di `gas.js` hanya berlaku untuk asap, debu, dan uap, dan lapisan depannya lebih dingin. Api yang tipis tetap berwarna api; jangan dicampur dengan warna asap yang tidak ada di situ.
+
 **Tampilan gas** ditentukan tiga hal di `TAMPIL` (`src/gas.js`): `smoothstep(.09, .4, isi)` = tajamnya tepi, `mix(sinar, smoothstep(.22, .5, sinar), .5)` = kuatnya dua nada, dan `tutup` = gumpalan yang membayangi dirinya sendiri ke arah matahari. Yang ketiga yang membuatnya bervolume. Yang boleh diubah tanpa menyentuh shader dikirim lewat pilihan `buatGas`: `lapis padam pudar kerut lidah nyala kuning putih` (artinya di atas berkas itu). Bila butuh yang belum ada, tambahkan sebagai pilihan yang nilai bawaannya tidak mengubah apa pun; jangan menulis simulasi baru.
 
 ## Air dan butir
@@ -100,6 +107,8 @@ Api yang lebih kecil: `buatApi(adegan, renderer, K, { pusat, skala: .4 })`, dan 
 |---|---|
 | Air mancur | 4 butir, `vy` 6 sampai 7, menyebar .5 sampai 1.2, `r` .015 sampai .05 |
 | Roda masuk air | sudah ada; jumlahnya dari dalamnya roda dan lajunya |
+
+`const g = buatGelembung(adegan, K)`, lalu `g.lepas(x, y, z, r)` satu per satu dan `g.perbarui(dt)` tiap bingkai: gelembung berjari-jari 1,2 sampai 8 cm. Yang besar naik lebih cepat, dan semuanya hilang di ketinggian 7,6 m. Lepaskan dari celah, mulut, atau retakan, bukan merata dari dasar.
 
 `buatGumpalan(adegan, medan, K, jumlah)` lalu `lempar(x, y, z, vx, vy, vz, r)`: serpihan berjari-jari 3 sampai 16 cm. Memantul 36%, mengecil di setengah detik terakhir. Warnanya `bongkah` di konsep. `medan` boleh apa saja yang punya `H(x, z)`.
 
@@ -126,7 +135,7 @@ Empat lapis, dan itulah pola untuk semua efek besar:
 - Gas: 14 putaran tekanan dan 4 lapis di komputer, 8 dan 2 di HP. Itu bagian termahal. Kurangi lapisnya dulu.
 - Tanpa tekstur pecahan (HP lama), `buatGas` mengembalikan gas kosong: semuanya tetap jalan tanpa asap.
 - `prefers-reduced-motion` mengurangi debu, serpihan, dan getaran api. Guncangan kamera juga sebaiknya ikut.
-- Urutan gambar (`renderOrder`): bayangan sentuh .4, jejak .5, cermin genangan .6, muka kolam 1, percikan air 2, gas 3, butiran dan percik bara 4, inti semburan 5. Efek tembus pandang yang baru dipasang di antaranya.
+- Urutan gambar (`renderOrder`): bayangan sentuh .4, jejak .5, cermin genangan .6, muka kolam 1, percikan air 2, gas 3, berkas cahaya 3.5, butiran dan percik bara 4, gelembung 4.2, inti semburan 5. Efek tembus pandang yang baru dipasang di antaranya.
 
 ## Yang sering salah
 
@@ -137,6 +146,7 @@ Empat lapis, dan itulah pola untuk semua efek besar:
 | Api atau uap terpotong garis mendatar | Sumbernya terlalu dekat tanah. Naikkan sedikit di atas `pusat`; di bawahnya taruh kayu, tungku, atau panci |
 | Asap gelap padahal ada lampu di dekatnya | `gas.terangi` belum dipanggil |
 | Uap menutupi pancinya | `skala` terlalu besar atau `uap` di atas .6 |
+| Kayu di dalam api tampak seperti kaca kecokelatan | Apinya setengah tembus. Tipiskan lewat suhunya, bukan lewat tembusnya; lihat "Api di depan benda gelap" |
 | Asap menempel seperti gambar | `tutup` atau dua nadanya dihilangkan, atau jumlah lapisnya satu |
 | Semburan langsung hilang | `dorong` terlalu kecil, atau dipanggil satu bingkai saja |
 | Efek baru tidak tampak sama sekali | Muka segitiganya membelakangi kamera. Coba `side: DoubleSide`; bila muncul, balik urutan titiknya |

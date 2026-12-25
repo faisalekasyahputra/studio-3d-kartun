@@ -17,7 +17,7 @@ node alat/potret.mjs keliling 0 --hp                             # 812 x 375 lay
 node alat/potret.mjs ukur --ukuran 1920x1080                     # waktu menggambar, panggilan, segitiga
 ```
 
-Hasilnya di `potret/`, tiap foto 4 sampai 7 detik. Galat di konsol dicetak dan membuat perintahnya gagal. Semua pilihan lain (`--ke`, `--nama`, `--polos`, `--rapat`, `--port`, `--url`) dijelaskan di baris teratas `alat/potret.mjs`.
+Hasilnya di `potret/`, tiap foto 4 sampai 7 detik. Galat di konsol dicetak dan membuat perintahnya gagal. Semua pilihan lain (`--ke`, `--nama`, `--polos`, `--rapat`, `--benih`, `--port`, `--url`) dijelaskan di baris teratas `alat/potret.mjs`.
 
 **Yang dipotret untuk satu konsep baru:**
 
@@ -44,7 +44,7 @@ G.renderer.setAnimationLoop(null); for (let i = 0; i < 300; i++) { G.perbarui(1 
 G.lihat(20, 12, 6); G.renderer.render(G.adegan, G.kamera);
 ```
 
-- Kedua panggung: `G.maju(detik)`, `G.perbarui(dt)`, `G.adegan kamera renderer THREE K F`. `maju` menjalankan waktu langkah demi langkah, jadi fotonya sama walau komputernya sedang sibuk.
+- Kedua panggung: `G.maju(detik)`, `G.perbarui(dt)`, `G.adegan kamera renderer THREE K F`. `maju` menjalankan waktu langkah demi langkah, jadi letak dan geraknya sama walau komputernya sedang sibuk. Api, asap, dan butiran tetap acak, jadi dua foto tidak pernah sama persis.
 - Keliling: `G.lihat(derajat, naik, jarak)`, `G.lapang kendali nyala cermin lampu`.
 - Berjalan: `G.maju(detik, { gas, rem, jet })`, `G.sim mobil medan efek hiasan`.
 
@@ -66,7 +66,8 @@ Di Windows vite sering tetap hidup sesudah terminalnya ditutup. Matikan hanya ya
 
 - `ukur` menggambar 60 bingkai dan menunggu kartu grafisnya selesai. `tengah` = bingkai biasa, `terlambat` = yang lebih lambat dari 9 di antara 10, dalam milidetik. Di bawah 16 berarti 60 gambar per detik.
 - Ukur di komputer yang tidak sedang memanggang Blender. Sebut perangkat yang diukur; yang tidak diukur dikatakan belum diukur.
-- Sebagai patokan, kelima konsep contoh di kedua panggung: 65 sampai 135 panggilan dan 0,5 sampai 1,3 juta segitiga di komputer, termasuk bayangan, gas, dan cermin genangan. Jangan jauh melewati itu.
+- Komputer yang sibuk bisa menggandakan angkanya. Ukur panggungmu dan satu konsep contoh bergantian, tiga kali, lalu bandingkan yang terkecil. Jumlah panggilan dan segitiganya tidak terpengaruh.
+- Sebagai patokan, keenam konsep contoh di kedua panggung: 65 sampai 140 panggilan dan 0,6 sampai 1,3 juta segitiga di komputer, termasuk bayangan, gas, dan cermin genangan. Jangan jauh melewati itu.
 - Bila berat, matikan satu per satu lewat konsol untuk mencari penyebabnya: gasnya (`G.nyala.gas.mesh.visible = false`, di panggung berjalan `G.efek.gas.mesh.visible = false`), lalu `G.renderer.shadowMap.enabled = false`, lalu kecilkan jendelanya. Bila mengecilkan jendela langsung menolong, piksel yang mahal, bukan segitiga.
 - Yang paling mahal biasanya kerapatan piksel. Batasi 2 di komputer, 1,5 di HP.
 
@@ -104,6 +105,7 @@ renderer.setAnimationLoop(t => { const dt = Math.min(.05, (t - lama) / 1000); la
 - **Bidang jauh kamera** paling sedikit 1400: awannya hampir satu kilometer jauhnya.
 - **Pemetaan nadanya** harus `NeutralToneMapping`, kalau tidak warnanya bergeser. Kerapatan piksel dibatasi 2.
 - **Benda three.js yang sudah ada**: ganti bahannya dengan `film({ color: '#b9713a', vertexColors: false })` dari `cahaya.js`; goresan dan dua nadanya datang dari situ. Untuk model yang teksturnya sudah jadi, bungkus bahannya dengan `sinema(bahan)`: hanya kabut dan cahaya tepi yang ditambahkan. Lampu lama proyeknya dibuang; matahari dan langitnya sudah dari `pasangCahaya`.
+- **Benda yang bergerak sendiri** (`peti`): `import { TANAH, buat } from './studio/peti.js'`, lalu `const lapang = buatLapang(adegan, K, TANAH), peti = await buat(adegan, K, { lapang })`, dan `peti.perbarui(dt, waktu)` tiap bingkai.
 - **Satu benda saja, tanpa dunianya**: `pasangLangit(...).grup.visible = false`. Langitnya tidak tampak, pantulannya tetap ada di logam.
 - **Halaman statis tanpa vite** juga bisa: folder kedua adalah folder halamannya, dan `three` diarahkan lewat peta impor.
 

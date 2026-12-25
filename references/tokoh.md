@@ -58,7 +58,8 @@ Satu badan berkulit menyatu yang bertulang, bisa berdiri, berjalan, dan duduk me
 | Paha menembus pintu, lutut terlalu rapat | `POSE.paha`, `POSE.betis` |
 | Siku menembus badan | `POSE.siku` = arah siku menekuk |
 | Tangan tidak sampai | Setirnya terlalu jauh: majukan `kursi`, atau besarkan skalanya |
-| Kendaraan bersetang | isi `stang: [x, y, setengah jarak gagang]` dan `pijak: [x, y, setengah jarak pijakan]`; tangan dan kaki menempel ke sana |
+| Kendaraan bersetang | isi `stang: [x, y, setengah jarak gagang]` dan `pijak: [x, y, setengah jarak pijakan]`. Badannya membungkuk sendiri sampai tangannya sampai, dan telapaknya datar di pijakan |
+| Lengan atau kaki tampak terlalu panjang | Lengan dan kaki pendek boleh melar paling banyak 1,35 kali (`MELAR`) supaya sampai. Kalau terlihat, dekatkan `stang` atau `pijak` ke `kursi`. Patokan motor dengan skala .77: stang .5 di depan dan .57 di atas `kursi`, pijakan .35 di depan |
 
 Letak setir dihitung dari `kursi` dengan rumus yang sama di `src/tokoh.js` dan `model/bangun.py` (`SETIR`). Mengubah `kursi` berarti memanggang ulang kendaraan yang setirnya ikut bergeser.
 

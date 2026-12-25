@@ -4,7 +4,7 @@ Skill untuk agen AI agar bisa membuat 3D seperti studio game: **bentuknya kartun
 
 Benda dibentuk dan dipanggang di Blender, lalu hidup di web bersama alam, cahaya, asap, api, dan air yang sungguh dihitung. Temanya bebas, gayanya tetap.
 
-![Satu truk di lima konsep contoh: padang semi, lembah salju, gurun senja, hutan malam, kampung hujan; lalu api unggun di salju](gambar/konsep.jpg)
+![Enam konsep contoh: truk di padang semi, lembah salju, gurun senja, hutan malam, dan kampung hujan; lalu peti harta karun di dasar laut](gambar/konsep.jpg)
 
 ## Pasang
 
@@ -46,7 +46,7 @@ Pakai skill studio-3d-kartun. Tambahkan api unggun dan asapnya ke adegan three.j
 
 Agennya mengisi kartu gaya dulu, lalu menunjukkan gambar di setiap langkah supaya kamu bisa mengoreksi sejak awal.
 
-Dua kalimat itu sudah dicoba pada agen yang baru pertama kali membuka skill ini, tanpa koreksi di tengah jalan dan tanpa layanan berbayar. Atas: adegan awalnya, lalu sesudah agennya selesai. Bawah: pasar malam yang dimulai dari nol.
+Dua kalimat itu sudah dicoba pada agen yang baru pertama kali membuka skill ini, tanpa koreksi di tengah jalan dan tanpa layanan berbayar. Atas: adegan awalnya, lalu sesudah agennya selesai. Bawah: pasar malam yang dimulai dari nol. Dasar laut di gambar paling atas juga berawal dari percobaan seperti itu, lalu dirapikan dan dimasukkan ke contoh.
 
 ![Adegan three.js polos menjadi perkemahan senja dengan api unggun; pasar malam sehabis hujan dengan gerobak mi](gambar/hasil.jpg)
 
@@ -89,8 +89,8 @@ Asap, api, dan debu dihitung sebagai gas di kartu grafis. Air dihitung sebagai a
 | [efek.md](references/efek.md), [gerak.md](references/gerak.md) | asap, api, air, serpihan, bobot, pegas, suara |
 | [tokoh.md](references/tokoh.md), [gambar.md](references/gambar.md), [prompt.md](references/prompt.md) | tokoh, gambar konsep, ikon, dan kalimat siap pakainya |
 | [uji.md](references/uji.md) | memotret dan memeriksa hasil, laju, HP, dan memindahkannya ke proyek lain |
-| [templat/](templat) | dua panggung yang bisa langsung dijalankan: lima konsep, truk, lentera, api unggun, semua efek |
+| [templat/](templat) | dua panggung yang bisa langsung dijalankan: enam konsep, truk, lentera, api unggun, peti harta karun, semua efek |
 
 ## Sudah dan belum dicoba
 
-Sudah: Windows 11, Chrome, Blender 4.5.3, kartu grafis NVIDIA dan Intel. Belum: macOS, Linux, dan HP sungguhan (ukuran layarnya sudah, lajunya belum).
+Sudah: Windows 11, Chrome, Blender 4.5.3, kartu grafis NVIDIA dan Intel. Di Linux: pemasangan, uji, dan bangunannya. Belum: memotret dan Blender di Linux, macOS, browser selain Chrome, dan HP sungguhan (ukuran layarnya sudah, lajunya belum).

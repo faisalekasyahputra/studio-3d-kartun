@@ -16,7 +16,7 @@ export function pasangNyala(o, [x, y, z, warna, kuat, jangkauan]) { const p = ne
  *  daftar = [[x, z, putar derajat, setengah panjang, setengah lebar]], H(x, z) = tinggi tanah */
 export function buatSentuh(adegan, H, daftar, warna = '#0b0722', kuat = .75) {
   if (!daftar.length) return; const o = new THREE.Object3D(), m = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: noda('sentuh', [[0, .9], [.45, .72], [.75, .26], [1, 0]]), color: warna, opacity: kuat, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), daftar.length);
-  daftar.forEach(([x, z, a, p, l], i) => { o.position.set(x, H(x, z) + .015, z); o.rotation.y = THREE.MathUtils.degToRad(a); o.scale.set(p, 1, l); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.renderOrder = .4; m.frustumCulled = false; adegan.add(m); return m;
+  const atas = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), e = .3; daftar.forEach(([x, z, a, p, l], i) => { o.position.set(x, H(x, z) + .015, z); o.quaternion.setFromUnitVectors(atas, v.set(H(x - e, z) - H(x + e, z), 2 * e, H(x, z - e) - H(x, z + e)).normalize()); o.rotateY(THREE.MathUtils.degToRad(a)); o.scale.set(p, 1, l); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.renderOrder = .4; m.frustumCulled = false; adegan.add(m); return m;
 }
 
 /** Butiran yang melayang: serbuk sari, salju, debu, kunang-kunang, hujan. Kotaknya selalu di depan kamera, ke mana pun kamera menghadap, dan isinya berputar, jadi tidak pernah habis.

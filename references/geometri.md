@@ -24,7 +24,7 @@ def bodi():
 SUSUN = {'bodi': bodi}
 ```
 
-Hasilnya 238 segitiga dan 0,1 MB. Contoh yang lebih besar: `model/benda/lentera.py`, `api-unggun.py` (kulit kayu dan warna per muka), dan `model/kendaraan/kotak.py` (kendaraan lengkap).
+Hasilnya 238 segitiga dan 0,1 MB. Contoh yang lebih besar: `model/benda/lentera.py`, `api-unggun.py` (kulit kayu dan warna per muka), `peti-harta.py` (tutup berengsel, isi berkilau, lumut, dan penyok), dan `model/kendaraan/kotak.py` (kendaraan lengkap).
 
 ## Dari gambar ke angka
 
@@ -39,7 +39,7 @@ Punya gambar konsep? Minta gambar arah depan, samping, dan atas yang tegak lurus
 
 Satuannya meter, sudutnya radian. **x = kanan, y = atas, z = ke arah kamera.**
 
-- **Benda** berdiri di y = 0, tengahnya di x = z = 0, mukanya menghadap +z.
+- **Benda** berdiri di y = 0, tengahnya di x = z = 0, mukanya menghadap +z. Begitu juga yang nanti miring atau setengah terkubur: itu dikerjakan di halaman ([alam.md](alam.md), "Tanah").
 - **Kendaraan** menghadap +x; titik nol dan ukurannya dari `src/kendaraan.js`.
 - Nama sudut foto Blender dibuat untuk kendaraan. Untuk benda, mukanya terlihat di `samping`, sisi kanannya di `depan`, dan `depan34` serong.
 - Putaran dikerjakan berurutan: `rx`, lalu `rz`, lalu `ry`.
@@ -82,7 +82,7 @@ Dipilih lewat jenis, bukan dengan menebak kilap. `model/studio.py` mengisi tiap 
 |---|---|
 | `CAT` | permukaan bercat. Tepinya sedikit aus, permukaannya bertekstur kulit jeruk halus. Warna yang tertulis di `CATKU` bisa diganti di halaman tanpa memanggang ulang |
 | `POLOS` | tulisan dan gambar di atas cat, plastik rata. **Detail di atas cat harus `POLOS`**: yang berjenis `CAT` ikut berwarna sama dengan papannya |
-| `LOGAM`, `KROM` | besi dan baja; yang mengilap seperti cermin |
+| `LOGAM`, `KROM` | besi dan baja; yang mengilap seperti cermin. Logam memantulkan dunianya: emas di tempat yang biru tampak kehijauan, jadi geser warnanya ke jingga. Penyok kecil di versi rapat memecah pantulannya; tanpa itu ia terbaca sebagai plastik |
 | `KAYU`, `KAYUY`, `KAYUZ` | kayu berserat searah x, tegak, dan searah z. Pilih menurut arah memanjangnya papan itu |
 | `KAIN`, `KULIT`, `BULU`, `KARET` | yang menyerap cahaya |
 | `KACA` | bening; beri juga `akhir='-k'` |
@@ -98,7 +98,7 @@ engsel.position.set(0, .80, -.50); peti.add(engsel); engsel.attach(peti.getObjec
 engsel.rotation.x = -.9 - .15 * Math.sin(waktu * 2);                                                  // tiap bingkai; negatif = membuka ke belakang
 ```
 
-Bagian dalam yang terlihat saat terbuka harus ikut dibentuk. Geraknya diberi bobot dengan `pegas` ([gerak.md](gerak.md)).
+Bagian dalam yang terlihat saat terbuka harus ikut dibentuk. Geraknya diberi bobot dengan `pegas` ([gerak.md](gerak.md)). Contoh lengkapnya `model/benda/peti-harta.py` dan `src/peti.js`; memotretnya terbuka di studio, 55 derajat: `... -- peti-harta --lihat --buka 55`. Pilihan `--buka` itu ditulis di akhir `tutup()`-nya, tinggal disalin.
 
 ## Aturan bentuk
 
@@ -108,7 +108,7 @@ Bagian dalam yang terlihat saat terbuka harus ikut dibentuk. Geraknya diberi bob
 - **Dua permukaan tidak boleh berhimpit persis.** Beri selisih beberapa milimeter, kalau tidak hasil panggangnya bergaris.
 - **Lembaran diberi tebal**: kain, atap, daun. Muka yang terbuka tembus pandang dari belakang.
 - **Detail menonjol paling banyak 2 cm** dari versi ringannya. Lebih dari itu tidak tertangkap, dan pada kain tipis tampak bergaris. Obatnya `JANGKAU = .05` di berkas bendanya, atau buat detail itu di kedua versi.
-- **Bentuk yang kembar di z dan -z memakai tekstur yang sama** (sisi kiri dan kanan kendaraan, papan depan dan belakang), jadi tulisannya terbalik di satu sisi. Tandai papannya: `o = bantal(...); o['unik'] = 1`.
+- **Bentuk yang kembar di z dan -z memakai tekstur yang sama** (sisi kiri dan kanan kendaraan, papan depan dan belakang), jadi tulisannya terbalik di satu sisi. Tandai papannya: `o = bantal(...); o['unik'] = 1`. Bagian yang ditandai tidak meniru dan tidak ditiru. Tandai juga bila hanya satu sisinya yang tertutup benda lain, supaya gelapnya tidak ikut ke sisi seberang.
 - **Orisinal.** Tidak ada merek, logo, atau lambang milik orang lain.
 
 **Anggaran.** Benda 6.000 segitiga dan 1 MB. Kendaraan yang tampil 22.000 segitiga dan 2,5 MB. `kemas.mjs` mencetak keduanya. Angka `SEGITIGA` dari `--lihat --ringan` masih menghitung muka yang tertutup, jadi lebih besar.
@@ -180,7 +180,7 @@ pahat(L, .02 if hd() else .05, lambda p, n: gelombang(p, 3) * .01, halus=.16, si
 | Garis putus-putus di dekat sambungan | Dua permukaan berhimpit. Geser beberapa milimeter |
 | Pipa berlubang atau terputus | `belok=0` pada jalur bertikungan. Beri lebih dari 0 |
 | Baut melayang | Titiknya di luar permukaan. Hitung dari profil benda di tinggi itu, arahnya tegak lurus permukaan |
-| Detail hilang di web | Terlalu menonjol (`JANGKAU`), atau benda terlalu besar untuk satu tekstur 1024: tulis `TEKSTUR = 2048` di berkasnya, atau pecah menjadi dua benda |
+| Detail hilang di web | Terlalu menonjol (`JANGKAU`), atau benda terlalu besar untuk satu tekstur 1024: tulis `TEKSTUR = 1536` di berkasnya (2048 sering melewati 1 MB), atau pecah menjadi dua benda |
 | Bintik atau cincin terang di cat gelap | Batas cat dan logam ada di `smoothstep(.16, .36, ...)` dan `fwidth(jenisB)` di `src/model.js`; jangan dipersempit |
 | Tulisan terbalik di satu sisi | `o['unik'] = 1` pada papannya |
 | "menunggu giliran GPU" | Blender lain sedang memanggang. Tunggu, jangan dimatikan |

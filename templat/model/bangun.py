@@ -2,7 +2,7 @@
 #   blender --background --factory-startup --python model/bangun.py -- <id> --lihat [--sudut depan34,samping] [--hitam | --liat] [--ringan] [--ukuran 960x540] [--sampel 32] --foto FOLDER     kendaraan juga: [--sopir] [--tumbukan]
 #   blender --background --factory-startup --python model/bangun.py -- <id> --panggang [--lipat 1 --sampel .15 uji cepat] [--cpu]    menulis model/sumber/<jenis>/<id>.glb
 #   node model/kemas.mjs <id>                                                                                                menulis public/<jenis>/<id>.glb
-import bpy, bmesh, math, os, re, sys, random, time, json, subprocess, tempfile
+import bpy, bmesh, math, os, re, sys, random, time, json, subprocess, tempfile, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 from alat import *
@@ -10,7 +10,7 @@ import alat
 T0 = time.time(); jam = lambda s: print(f'{time.time() - T0:6.1f} dtk  {s}', flush=True)
 ARG = sys.argv[sys.argv.index('--') + 1:]; ID = ARG[0]
 opsi = lambda k, d=None: ARG[ARG.index(k) + 1] if k in ARG else d
-if '--kerja' not in ARG: ARG += ['--kerja', os.path.join(tempfile.gettempdir(), 'panggang-' + ID)]
+if '--kerja' not in ARG: ARG += ['--kerja', os.path.join(tempfile.gettempdir(), f'panggang-{ID}-{zlib.crc32(DIR.encode()):08x}')]   # angka di belakangnya dari alamat proyek: dua proyek dengan nama benda yang sama tidak saling menimpa
 BENDA = os.path.exists(os.path.join(DIR, 'benda', ID + '.py')); FOLDER = 'benda' if BENDA else 'kendaraan'
 if '--glb' not in ARG: ARG += ['--glb', os.path.join(DIR, 'sumber', FOLDER, ID + '.glb')]
 [os.makedirs(d, exist_ok=True) for d in (opsi('--kerja'), os.path.dirname(opsi('--glb')), opsi('--foto', '.'))]

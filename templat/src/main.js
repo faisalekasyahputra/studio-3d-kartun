@@ -1,11 +1,12 @@
 // Panggung berjalan: satu benda bergerak di dalam satu konsep, supaya bentuk, alam, cahaya, dan efek terlihat bekerja bersama. Untuk benda diam yang dikitari kamera, lihat keliling.js. Ini bukan game; aturan main, menu, atau situsnya dirancang sesuai kebutuhan di atasnya.
 //   ?konsep=<baris di konsep.js>   ?mobil=<id di kendaraan.js>   ?hemat=1 memaksa versi HP
 import * as THREE from 'three';
-import { $, K, adegan, hemat, jalankan, kamera, pilih, renderer, tanya, ukurLayar } from './panggung.js';
+import { $, K, adegan, benih, hemat, jalankan, kamera, pilih, renderer, tanya, ukurLayar } from './panggung.js';
 import { F, pasangCahaya } from './cahaya.js';
 import { pasangLangit } from './langit.js';
 import { pegas } from './bantu.js';
 import { pasangNyala } from './butir.js';
+import { buatBerkas } from './laut.js';
 import { AWAL, buatMedan } from './medan.js';
 import { JALAN, buatJalan } from './jalan.js';
 import { buatSim, DT } from './fisika.js';
@@ -15,7 +16,7 @@ import { buatBenda } from './model.js';
 import { pasangEfek } from './efek.js';
 import urlMesin from './suara-mesin.js?url&no-inline';
 
-const ID = pilih(KENDARAAN, tanya.get('mobil'), 'kotak'), cahaya = pasangCahaya(adegan, K, hemat), langit = pasangLangit(adegan, renderer, K, hemat), jalan = buatJalan({ ...JALAN, ...K.garis }), medan = buatMedan(adegan, jalan, K, { hemat, jejak: KENDARAAN[ID].geo.track });
+const ID = pilih(KENDARAAN, tanya.get('mobil'), 'kotak'), cahaya = pasangCahaya(adegan, K, hemat), langit = pasangLangit(adegan, renderer, K, hemat), jalan = buatJalan({ ...JALAN, ...K.garis }), medan = buatMedan(adegan, jalan, K, { hemat, benih, jejak: KENDARAAN[ID].geo.track }); if (K.berkas) buatBerkas(adegan, K, true);
 const mobil = await buatKendaraan(ID), sim = buatSim(jalan, { id: ID }); adegan.add(mobil.akar); const efek = pasangEfek(adegan, renderer, { sim, mobil, medan, jalan, K, hemat });
 
 /* ---------- Benda dari Blender di sepanjang jalan: empat salinan yang berpindah mengikuti kendaraan ---------- */

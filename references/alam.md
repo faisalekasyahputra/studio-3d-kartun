@@ -6,11 +6,12 @@ Semuanya dibuat kode saat halaman dibuka. Tidak ada model dan gambar yang diundu
 |---|---|
 | Dunia keliling: tanah lapang, lalu hutan atau rumah di sekelilingnya | `src/lapang.js` |
 | Dunia berjalan: jalan berbukit, tebing, kolam | `src/medan.js`, garis jalannya di `src/jalan.js` |
-| Bahan tanah, paving, batu, pegunungan, cara menanam | `src/tanah.js` |
-| Rumput, bunga, pohon, jamur, kaktus, rumah, peti, bangku | `src/tanaman.js` |
+| Bahan tanah, paving, pasir, batu, pegunungan, cara menanam | `src/tanah.js` |
+| Rumput, bunga, pohon, jamur, kaktus, karang, rumput laut, rumah, peti, bangku | `src/tanaman.js` |
 | Kubah langit, matahari, bintang, awan | `src/langit.js` |
 | Air mengalir | `src/air.js` |
 | Genangan dan tanah basah | `src/basah.js` ([cahaya.md](cahaya.md)) |
+| Bawah air: berkas cahaya, gelembung | `src/laut.js` ([cahaya.md](cahaya.md), [efek.md](efek.md)) |
 | Warna dan jumlah semuanya | `src/konsep.js` |
 
 ## Lima lapis
@@ -31,12 +32,15 @@ Sambungan antara dua permukaan yang dibiarkan telanjang adalah tanda paling cepa
 
 Baris yang sama di `src/konsep.js` mengisi kedua panggung. Arti tiap kolomnya tertulis di atas berkas itu.
 
-- `tanam`: `['pohon', 6, -9, -22, 3.8, 5.6]` = resep, jumlah per 64 m, z dekat, z jauh, tinggi terkecil, tinggi terbesar. Di panggung keliling z menjadi jarak dari pusat, baris z positif dilewati, dan yang tinggi digeser lebih jauh supaya kamera tidak pernah masuk ke dalam pohon.
-- `lantai: 'ubin'`: jalan dan lapangannya menjadi paving.
+- `tanam`: `['pohon', 6, -9, -22, 3.8, 5.6]` = resep, jumlah per 64 m, z dekat, z jauh, tinggi terkecil, tinggi terbesar. Di panggung keliling z menjadi jarak dari pusat, baris z positif dilewati, dan yang tinggi digeser lebih jauh supaya kamera tidak pernah masuk ke dalam pohon. Tiap baris punya acakannya sendiri: mengubah satu baris tidak menggeser tanaman di baris lain. Dua baris dengan resep yang sama harus berbeda z dekatnya, kalau tidak keduanya tumbuh di titik yang sama.
+- `benih`: susunan yang lain untuk tanaman, batu, dan bukitnya. Ada semak yang menutup benda utama? Coba beberapa angka dulu di alamat halaman (`?benih=7`) atau saat memotret (`--benih 7`), lalu tulis yang paling bagus di konsepnya.
+- `lantai`: `'ubin'` = jalan dan lapangannya paving, `'pasir'` = pasir bergaris riak.
+- `riak` dan `berkas`: jaring dan berkas cahaya di bawah air.
 - `garis`: menimpa bentuk jalan untuk konsep itu saja, misalnya lebih datar.
 - `utama`: benda utama di panggung keliling, `'api'` atau id model.
 - `tata`: benda yang diletakkan satu per satu di sekeliling benda utama, `['bangku', 2.0, -.9, 20, .52]` = resep, x, z, putar, tinggi.
 - `genang`: genangan, untuk tanah basah.
+- `sentuh`: warna dan kuatnya noda gelap di kaki benda, misalnya `['#12384a', .6]`.
 
 ## Tanah
 
@@ -45,7 +49,8 @@ Baris yang sama di `src/konsep.js` mengisi kedua panggung. Arti tiap kolomnya te
 - Di jalan, z = 0 sama persis dengan garis yang dipakai fisika. Dibuat per potongan 64 m, satu potongan per bingkai, dan dibuang di belakang. Karena itu tidak pernah tersendat.
 - Titiknya rapat di dekat benda utama dan jarang di kejauhan. Arah permukaannya dihitung dari beda tinggi, bukan dari segitiganya, jadi sambungannya tidak terlihat.
 - Warnanya dihitung per piksel dari derau: tiga nada, tepi yang tidak rata, tebing berlapis mendatar, tanah yang menggelap di dekat air dan di bawah pohon.
-- Corak baru untuk tanah yang diinjak (papan kayu, pelat besi, pasir bergaris) ditulis di `bahanTanah`, `src/tanah.js`, di sebelah paving yang sudah ada.
+- Corak baru untuk tanah yang diinjak (papan kayu, pelat besi, lumpur retak) ditulis di `bahanTanah`, `src/tanah.js`, di sebelah paving dan pasir yang sudah ada.
+- **Benda yang setengah terkubur** dimiringkan dan dibenamkan di halaman; modelnya sendiri tetap tegak. Tiga hal membuatnya tampak sudah lama di sana: timbunan di sekelilingnya (`gunduk: [[x, z, jari-jari, tinggi], ...]` di `buatLapang`, tinggi negatif = cekungan), tanah yang menggelap di kakinya, dan tanah yang tidak digambar di dalam rongganya (`discard`). Contohnya `TANAH` di `src/peti.js`.
 
 Bentuk jalannya di `src/jalan.js`: `gelombang: [[tinggi, kerapatan], ...]`. Tiga gelombang cukup: bukit besar, gundukan, riak.
 
@@ -60,7 +65,7 @@ Tiga alat, dan hampir semua yang tumbuh bisa dibuat dari ketiganya. Alat keempat
 | `pipa([[x, y, z], ...], jari, [atas, bawah], ruas, sisi)` | batang, dahan, kaktus, sulur. `jari` boleh fungsi `(t, sudut)`: rusuk, benjolan, ujung membulat |
 | `balok(w, h, d, x, y, z, [atas, bawah], { r, runcing, rx, ry, rz, nyala })` | peti, papan, dinding, atap. x, y, z = titik tengahnya. `nyala` membuatnya bercahaya sendiri, misalnya jendela |
 
-**Resep baru** adalah fungsi di `RESEP` yang mengembalikan daftar bentuk **setinggi 1 m dengan kaki di y = 0, muka ke +z**. Contoh, karang untuk konsep bawah laut:
+**Resep baru** adalah fungsi di `RESEP` yang mengembalikan daftar bentuk **setinggi 1 m dengan kaki di y = 0, muka ke +z**. Contoh, karang sederhana (sembilan tanaman laut yang lebih lengkap sudah dipakai di konsep `laut`):
 
 ```js
 karang: () => [gumpal([[0, .06, 0, .2]], ['#ff9d86', '#8a2f68'], { detail: 3 }), ...ring(6, (a, i) => {
@@ -71,7 +76,7 @@ karang: () => [gumpal([[0, .06, 0, .2]], ['#ff9d86', '#8a2f68'], { detail: 3 }),
 
 Lalu tanam di baris konsepnya: `['karang', 14, -2.9, -9, .5, 1.3]`.
 
-- `dekat` (parameter kedua resep) salah untuk tanaman yang jauh; beri `detail` lebih rendah di situ. Patokannya, segitiga dekat dan jauh: semak 1.800 dan 700, pohon 6.400 dan 1.900. Tanpa beda: rumput 440, bunga 1.200, rumah 2.100.
+- `dekat` (parameter kedua resep) salah untuk tanaman yang jauh; beri `detail` lebih rendah di situ. Patokannya, segitiga dekat dan jauh: semak 1.800 dan 700, pohon 6.400 dan 1.900. Tanpa beda: rumput 440, bunga 1.200, rumah 2.100. Di HP semua tanaman di `tanam` memakai yang jauh, jadi bentuk itu pun harus tetap dikenali: lihat dengan `--hp`.
 - Yang bergoyang didaftarkan di `LENTUR`: rumput .24, pohon .035. Goyangnya terjadi di shader, jadi ribuan helai tidak membebani prosesor, dan rumput rebah saat ada yang lewat.
 - Warna atas terang, warna bawah gelap dan **bergeser nada** (hijau ke biru, jingga ke merah), bukan sekadar lebih hitam.
 - Ragam datang dari ukuran, putaran, dan sedikit warna tiap salinan. Satu bentuk cukup untuk satu jenis.

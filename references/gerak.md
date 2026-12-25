@@ -21,6 +21,7 @@ Yang paling sering lupa adalah lapis kedua, padahal paling murah.
 | Kepala dan badan tokoh | 120 | 14 |
 | Tombol, jarum, engsel | 260 | 20 |
 | Kamera | 40 | 13 |
+| Tutup berat di dalam air | 3,4 | 3 |
 
 ```js
 // papan yang bergoyang saat ada yang lewat
@@ -73,7 +74,7 @@ Keduanya memakai lensa panjang (30 derajat) dan letak yang rendah: itulah yang m
 
 ## Angin
 
-Satu angka `angin` per konsep menggerakkan rumput, daun, asap, percik, dan butiran sekaligus. Arahnya sama, itulah yang membuatnya terasa satu udara. Tiap tanaman mulai dari awalan berbeda, dengan dua ayunan yang lajunya tidak kelipatan.
+Satu angka `angin` per konsep menggerakkan rumput, daun, asap, percik, butiran, dan gelembung sekaligus, semuanya ke kiri (-x). Arahnya sama, itulah yang membuatnya terasa satu udara, jadi efek baru ikut membacanya dari `F.fAngin`. Tiap tanaman mulai dari awalan berbeda, dengan dua ayunan yang lajunya tidak kelipatan.
 
 ## Suara dari kode
 

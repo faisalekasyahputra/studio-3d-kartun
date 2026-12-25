@@ -10,7 +10,7 @@ export const TEPI = 3.35;   // z bibir tebing di sisi kamera
 export const AWAL = 7;      // x benda pertama dari kolom `benda`; selanjutnya tiap `jarak` meter
 const LEBAR = 2.25, ZS = [-70, -58, -48, -40, -33, -27, -22, -18, -15, -12.5, -10.5, -8.8, -7.4, -6.2, -5.2, -4.4, -3.7, -3.2, -2.8, -2.5, -2.25, -2, -1.6, -1.2, -.6, 0, .6, 1.2, 1.6, 2, 2.25, 2.5, 2.8, 3.1, TEPI, 3.45, 3.62, 3.85, 4.4, 5.2, 6.4, 8, 10.5, 15];
 
-export function buatMedan(adegan, jalan, K, { hemat = false, benih = 5, jejak = 1.04 } = {}) {
+export function buatMedan(adegan, jalan, K, { hemat = false, benih = K.benih ?? 5, jejak = 1.04 } = {}) {
   const h = jalan.tinggi, grup = new THREE.Group(), potongan = new Map(), lembut = x => (h(x - 26) + h(x - 13) + h(x) + h(x + 13) + h(x + 26)) / 5; adegan.add(grup);
 
   /* ---------- Kolam di cekungan jalan ---------- */
@@ -48,8 +48,8 @@ export function buatMedan(adegan, jalan, K, { hemat = false, benih = 5, jejak = 
     for (let i = 0; i <= nX; i++) for (let j = 0; j < nZ; j++) { const a = Math.max(0, j - 1), b = Math.min(nZ - 1, j + 1); n.set(-(Y[i + 2][j] - Y[i][j]) / (2 * DX), 1, -(Y[i + 1][b] - Y[i + 1][a]) / (ZS[b] - ZS[a])).normalize(); pos.push(x0 + i * DX, Y[i + 1][j], ZS[j]); nor.push(n.x, n.y, n.z); if (i < nX && j < nZ - 1) { const q = i * nZ + j; idx.push(q, q + 1, q + nZ, q + 1, q + nZ + 1, q + nZ); } }   // normal dari beda tinggi: sambungan antar potongan tidak terlihat
     const t = new THREE.BufferGeometry(); t.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); t.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); t.setIndex(idx); const tm = new THREE.Mesh(t, tanah); tm.receiveShadow = true; g.add(tm);
     for (const [nama, jumlah, za, zb, ha, hb] of K.tanam) {
-      const dekat = [], jauh = [], jajar = BERJAJAR.has(nama), lebat = jajar ? jumlah : Math.ceil(jumlah * (hemat ? .55 : 1));   // rumah dan sejenisnya berjajar menghadap jalan, tidak disebar acak
-      for (let i = 0; i < lebat; i++) { const x = x0 + (jajar ? (i + .3 + r() * .4) / jumlah : r()) * POTONG, z = campur(za, zb, r() ** 1.25), s = campur(ha, hb, r()), a = .86 + r() * .26, b = .94 + r() * .12, p = kolam(x); if (p && Math.abs(z) < 3.4 || terisi(x, z)) continue; (z > -16 ? dekat : jauh).push([letak(x, H(x, z) - s * .04, z, 0, jajar ? (r() - .5) * .25 : r() * 6.28, 0, s * (.9 + r() * .25), s), a * b, a, a * (2 - b)]); }
+      const r = acak(`${benih} ${k} ${nama} ${za}`), dekat = [], jauh = [], jajar = BERJAJAR.has(nama), lebat = jajar ? jumlah : Math.ceil(jumlah * (hemat ? .55 : 1));   // rumah dan sejenisnya berjajar menghadap jalan, tidak disebar acak
+      for (let i = 0; i < lebat; i++) { const x = x0 + (jajar ? (i + .3 + r() * .4) / jumlah : r()) * POTONG, z = campur(za, zb, r() ** 1.25), s = campur(ha, hb, r()), a = .86 + r() * .26, b = .94 + r() * .12, putar = r(), lebar = .9 + r() * .25, p = kolam(x); if (p && Math.abs(z) < 3.4 || terisi(x, z)) continue; (z > -16 ? dekat : jauh).push([letak(x, H(x, z) - s * .04, z, 0, jajar ? (putar - .5) * .25 : putar * 6.28, 0, s * lebar, s), a * b, a, a * (2 - b)]); }
       tanam(g, tumbuhan(nama, K, !hemat), bahanTanaman, dekat); tanam(g, tumbuhan(nama, K, false), bahanTanaman, jauh, ha > 2);
     }
     // juntaian menutup sambungan tanah dan batu di bibir tebing

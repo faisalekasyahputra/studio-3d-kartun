@@ -35,4 +35,14 @@ function awanDerau(n = 256) {
   }
   return siap(new THREE.DataTexture(d, n, n));
 }
+/** Jaring cahaya di dasar air: tepi sel yang dibengkokkan derau, paling terang di simpulnya. Dibuat hanya bila konsepnya punya kolom `riak` */
+export function buatRiak(n = 256) {
+  const d = new Uint8Array(n * n * 4), r = acak(17), SEL = 6, P = Array.from({ length: SEL * SEL }, () => [r(), r()]);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const u = i / n, v = j / n, x = (u + (derau(u * 6, v * 6, 31, 6) - .5) * .15 + (derau(u * 14, v * 14, 33, 14) - .5) * .05) * SEL, y = (v + (derau(u * 6, v * 6, 32, 6) - .5) * .15 + (derau(u * 14, v * 14, 34, 14) - .5) * .05) * SEL, sx = Math.floor(x), sy = Math.floor(y); let a = 9, b = 9, c = 9;
+    for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const [e, f] = P[((sy + q) % SEL + SEL) % SEL * SEL + ((sx + p) % SEL + SEL) % SEL], l = Math.hypot(sx + p + e - x, sy + q + f - y); if (l < a) { c = b; b = a; a = l; } else if (l < b) { c = b; b = l; } else if (l < c) c = l; }
+    d.fill(Math.min(1, Math.exp(-(b - a) * 6.5) * .8 + Math.exp(-(c - a) * 6) * .7) * 255, (j * n + i) * 4, (j * n + i) * 4 + 4);
+  }
+  return siap(new THREE.DataTexture(d, n, n));
+}
 export const TEKSTUR = { tGores: goresan(), tDaun: rimbun(), tDerau: awanDerau() };

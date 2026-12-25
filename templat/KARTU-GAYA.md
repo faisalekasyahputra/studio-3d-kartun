@@ -13,7 +13,7 @@ Kartu ini milik proyek. Bila panggungnya folder terpisah, simpan kartunya di fol
 - Langit: puncak `#`, tengah `#`, kaki langit `#`, sekitar matahari `#`
 - Cahaya `#`, isi bayangan `#`, pantulan tanah `#`, satu warna aksen `#`
 - Lima lapis, dari depan ke belakang:
-  1. depan kamera (gelap, tidak tajam):
+  1. depan kamera (sebagian terpotong tepi layar):
   2. panggung tempat benda utama:
   3. tengah:
   4. jauh:

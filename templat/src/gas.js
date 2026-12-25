@@ -8,7 +8,7 @@ import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { F, UDARA } from './cahaya.js';
 
 const MAKS = 24, n4 = v => v.toFixed(4);
-// L, T = ukuran bidang (m), sel = ukuran petak | lapis = [z, pekat, geseran derau] | padam, pudar = laju padamnya api dan menipisnya asap | kerut = [rapat, kuat, laju] lekukan tepinya
+// L, T = ukuran bidang (m), sel = ukuran petak | lapis = [z, pekat asapnya (api selalu penuh), geseran derau] | padam, pudar = laju padamnya api dan menipisnya asap | kerut = [rapat, kuat, laju] lekukan tepinya
 // lidah = kuat lidah api yang menjulur tegak | nyala = [mulai kuning penuh, mulai putih, putih penuh, terang], kuning, putih = warna api yang panas
 const BERJALAN = { L: 26, T: 9.75, sel: .125, lapis: [[-1.3, .75, .13], [-.1, .85, .51], [1.02, .8, .77], [1.8, .5, .29]], padam: 6.5, pudar: .75, kerut: [.09, .8, 0], lidah: 0, nyala: [.85, .85, 1.35, 1.2], kuning: '1., .68, .18', putih: '1., .94, .76' };
 const BERDIRI = { L: 13, T: 9.75, sel: .0625, lapis: [[-.34, .75, .13], [-.06, .85, .51], [.2, .8, .77], [.42, .5, .29]], padam: 4.6, pudar: .42, kerut: [.3, .34, .12], lidah: 2.2, nyala: [.95, 1.15, 2, 1.08], kuning: '1., .62, .13', putih: '1., .9, .6' };
@@ -47,8 +47,10 @@ const TAMPIL = (A, n, berdiri, skala, alas) => `varying vec2 vU, vL; varying flo
     vec2 h2 = hadap(), w = vec2(vX, vU.y * UK.y); mat3 bidang = mat3(h2.x, 0., h2.y, 0., 1., 0., -h2.y, 0., h2.x); vec3 cahaya = bidang * fArah;
     vec2 g = texture2D(tDerau, w * ${n4(A.kerut[0])} + vec2(vL.y, vL.y - uWaktu * ${n4(A.kerut[2])})).rg - .5, u = vU + g * ${n4(A.kerut[1])} / UK; vec4 d = texture2D(tD, u);
     float n = texture2D(tDerau, w * .34 + vec2(vL.y, vL.y - uWaktu * .06)).g - .5, h = texture2D(tDerau, w * .95 + vec2(-vL.y, vL.y - uWaktu * .1)).b - .45, isi = d.r + d.g + d.b, gumpal = 1. + n * 1.3 + h * .6;
-    float a = smoothstep(.09, .4, isi * gumpal), panas = d.a * (1. + h * .5 + ${A.lidah ? `${n4(A.lidah)} * (texture2D(tDerau, vec2(w.x * .5 + vL.y * 3., w.y * .2 - uWaktu * .42)).g - .5)` : 'n * 1.1'}), api = smoothstep(.2, .34, panas);
-    ${alas ? `a *= smoothstep(${n4(alas * 1.05)}, ${n4(alas * 1.9)}, w.y); api *= smoothstep(0., ${n4(alas * .55)}, w.y - ${n4(alas * .09)} - max(vZ - .2, 0.) * ${n4(alas * 2.4)});   // di sela kayu hanya ada api, bukan asap; lapisan terdepan baru menyala di atas kayunya` : berdiri ? 'a *= smoothstep(0., .45, w.y + h * .3); api *= smoothstep(0., .16, w.y + h * .12);   // pangkalnya memudar, tidak terpotong lurus di bibir wadahnya' : ''}
+    float a = smoothstep(.09, .4, isi * gumpal), panas = d.a * (1. + h * .5 + ${A.lidah ? `${n4(A.lidah)} * (texture2D(tDerau, vec2(w.x * .5 + vL.y * 3., w.y * .2 - uWaktu * .42)).g - .5)` : 'n * 1.1'});
+    ${alas ? `a *= smoothstep(${n4(alas * 1.05)}, ${n4(alas * 1.9)}, w.y); panas *= smoothstep(0., ${n4(alas * .3)}, w.y - ${n4(alas * .09)} - max(vZ, 0.) * ${n4(alas * 1.5)});   // di sela kayu hanya ada api, bukan asap; makin ke depan lapisannya, makin tinggi ia mulai menyala, jadi kayunya tidak tertutup` : berdiri ? 'a *= smoothstep(0., .45, w.y + h * .3); panas *= smoothstep(0., .16, w.y + h * .12);   // pangkalnya mendingin, tidak terpotong lurus di bibir wadahnya' : ''}
+    ${berdiri ? 'panas *= 1. - .45 * smoothstep(-.2, .3, vZ);   // lidah yang menjilat di depan lebih dingin: jingga, bukan putih. Putih setengah tembus di atas kayu gelap menjadi abu-abu' : ''}
+    float api = smoothstep(.2, .34, panas);
     if (a + api < .01) discard;
     vec2 e = vec2(.16, 0.) / UK.x, f = vec2(0., .16) / UK.y; vec3 nr = normalize(vec3(berat(u - e) - berat(u + e) - n * .5, berat(u - f) - berat(u + f) + h * .5, .42)); vec2 m = cahaya.xy / max(length(cahaya.xy), .2); float tutup = 0.;
     for (int i = 1; i <= ${n}; i++) tutup += berat(u + m * (${(1.1 / n).toFixed(3)} * float(i)) / UK);                                                              // menembak ke arah matahari: gumpalan membayangi dirinya sendiri
@@ -57,7 +59,7 @@ const TAMPIL = (A, n, berdiri, skala, alas) => `varying vec2 vU, vL; varying flo
     vec3 c = (uAsap * d.r + uDebu * d.g + uUap * d.b) / max(isi, 1e-4); c *= fTeduh * (1.25 + .5 * nr.y) + fPantul * .3 + fSurya * (.12 + k) + lampu;
     c += fSurya * .5 * pow(max(dot(normalize(vW - cameraPosition), fPiring), 0.), 4.) * (1. - smoothstep(.2, .9, a));                                                // pinggir tipis menyala melawan matahari
     vec3 b = mix(vec3(.75, .06, .005), vec3(1., .3, .03), smoothstep(.22, .45, panas)); b = mix(b, vec3(${A.kuning}), smoothstep(.45, ${n4(A.nyala[0])}, panas)); b = mix(b, vec3(${A.putih}), smoothstep(${n4(A.nyala[1])}, ${n4(A.nyala[2])}, panas));
-    c = mix(udara(c, vW), b * ${n4(A.nyala[3])}, api); a = max(a * .92, api) * vL.x; gl_FragColor = vec4(c, 1.);
+    c = mix(udara(c, vW), b * ${n4(A.nyala[3])}, api / max(max(a, api), .01)); a = max(a * .92 * vL.x, api); gl_FragColor = vec4(c, 1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
     gl_FragColor = vec4(gl_FragColor.rgb * a, a * (1. - .45 * api)); }`;   // api setengah menambah cahaya, setengah menutup
